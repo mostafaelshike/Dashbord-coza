@@ -1,0 +1,374 @@
+:host {
+  display: block;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.sidebar-container {
+  width: 240px;
+  height: 100%;
+  background-color: #ffffff;
+  border-left: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  box-sizing: border-box;
+  transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: -4px 0 25px rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+  will-change: width;
+}
+
+.sidebar-container.collapsed {
+  width: 80px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+
+.logo-wrapper {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.logo-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 12px;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 4px;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 10px;
+  white-space: nowrap;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* لون الهوفر (خفيف ومريح) */
+.nav-link:hover {
+  background-color: rgba(233, 168, 52, 0.1);
+  color: #e9a834;
+}
+
+/* لون الأكتيف (ثابت وقوي) */
+.nav-link.active {
+  background-color: #e9a834;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(233, 168, 52, 0.3);
+}
+
+.icon-wrapper {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.nav-icon {
+  width: 42px;
+  height: 60px;
+  object-fit: contain;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.nav-icon.active-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+}
+
+.nav-icon.default-icon {
+  opacity: 1;
+}
+
+/* .nav-link:hover .nav-icon.default-icon,
+.nav-link.active .nav-icon.default-icon {
+  opacity: 0;
+} */
+
+/* .nav-link:hover .nav-icon.active-icon,
+.nav-link.active .nav-icon.active-icon {
+  opacity: 1;
+} */
+
+/* تلوين الأيقونات في حالة الأكتيف لتصبح بيضاء تلقائياً
+.nav-link.active .nav-icon {
+  filter: brightness(0) invert(1);
+} */
+
+.nav-label {
+  display: inline-block;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 1;
+  transform: translateX(0);
+  font-family: inherit;
+  font-size: 15px;
+  padding-right: 10px;
+
+}
+
+.sidebar-container.collapsed .nav-label {
+  opacity: 0;
+  transform: translateX(10px);
+  pointer-events: none;
+}
+
+.arrow-icon {
+  margin-right: auto;
+  color: #94a3b8;
+  transition: transform 0.3s ease, stroke 0.3s ease;
+  flex-shrink: 0;
+}
+
+.nav-link.active .arrow-icon {
+  stroke: #ffffff;
+}
+
+.arrow-icon.rotated {
+  transform: rotate(180deg);
+}
+
+.sidebar-container.collapsed .arrow-icon {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.submenu-list {
+  list-style: none;
+  padding: 6px 0 6px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: slideDown 0.3s ease forwards;
+}
+
+.submenu-link {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: #64748b;
+  font-size: 14px;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.submenu-link:hover {
+  color: #e9a834;
+  background-color: rgba(233, 168, 52, 0.08);
+}
+
+.submenu-link.sub-active {
+  color: #ffffff;
+  background-color: #e9a834;
+  font-weight: 500;
+}
+
+/* Tooltip عند التصغير */
+.sidebar-container.collapsed .nav-link:hover::after,
+.sidebar-container.collapsed .logout-btn:hover::after {
+  content: attr(data-title);
+  position: absolute;
+  right: 90px;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: tooltipFadeIn 0.2s ease forwards;
+}
+
+/* تثبيت فوتر السايدبار في الأسفل تماماً */
+.sidebar-footer {
+  padding: 16px 12px;
+  border-top: 1px solid #f1f5f9;
+  margin-top: auto;
+  background-color: #ffffff;
+}
+
+.logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.logout-btn:hover {
+  background-color: #fef2f2;
+}
+
+/* --- Confirm Logout Dialog Styling --- */
+.confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease forwards;
+}
+
+.custom-confirm-dialog {
+  width: 320px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  text-align: center;
+  animation: dialogZoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  padding: 24px;
+}
+
+.confirm-dialog-header {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 20px;
+}
+
+.confirm-dialog-footer {
+  display: flex;
+  gap: 12px;
+}
+
+.confirm-btn, .cancel-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.confirm-btn {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.confirm-btn:hover {
+  background-color: #dc2626;
+}
+
+.cancel-btn {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.cancel-btn:hover {
+  background-color: #e2e8f0;
+}
+
+/* Animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dialogZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

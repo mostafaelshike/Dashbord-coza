@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "dashboard-elzobire": {
+    "elzobire1": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -29,11 +29,23 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "/assets"
               }
             ],
             "styles": [
               "src/styles.css"
-            ]
+            ],
+            "security": {
+              "allowedHosts": [
+                "192.168.1.55",
+                "localhost",
+                "127.0.0.1"
+              ]
+            }
           },
           "configurations": {
             "production": {
@@ -61,12 +73,20 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "host": "0.0.0.0",
+            "allowedHosts": [
+              "192.168.1.55",
+              "localhost",
+              "127.0.0.1"
+            ]
+          },
           "configurations": {
             "production": {
-              "buildTarget": "dashboard-elzobire:build:production"
+              "buildTarget": "elzobire1:build:production"
             },
             "development": {
-              "buildTarget": "dashboard-elzobire:build:development"
+              "buildTarget": "elzobire1:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -81,7 +101,13 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "src/assets",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/"
               }
             ],
             "styles": [
@@ -91,5 +117,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "22dbce04-7682-4a0b-b566-0e282686b939"
   }
 }

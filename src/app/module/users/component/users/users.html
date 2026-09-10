@@ -1,0 +1,89 @@
+<div class="users-management-page" dir="rtl">
+  <!-- استدعاء الهيدر الموحد -->
+  <app-header [pageTitle]="'إدارة المستخدمين والصلاحيات (Users)'" [showBackBtn]="true"></app-header>
+
+  <div class="content-container">
+    
+    <!-- بانر الإحصائيات العلوي -->
+    <div class="page-header-banner">
+      <div class="banner-info">
+        <span class="sub-title"><i class="bi bi-people-fill"></i> قاعدة البيانات / مستند User Schema</span>
+        <h1>إدارة المستخدمين والعملاء</h1>
+        <p>التحكم بحسابات المستخدمين، الصلاحيات (Admin / User)، والعناوين المسجلة عبر <code>api/users</code>.</p>
+      </div>
+
+      <div class="banner-metrics">
+        <div class="metric-box">
+          <div class="icon-wrap"><i class="bi bi-person-lines-fill"></i></div>
+          <div class="metric-data">
+            <span>إجمالي المستخدمين</span>
+            <h3>1,420</h3>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- شريط البحث والفلترة -->
+    <div class="filter-toolbar">
+      <div class="search-input-group">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="بحث بالاسم، البريد الإلكتروني، أو رقم الهاتف...">
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="sort-dropdown">
+          <i class="bi bi-shield-lock"></i>
+          <span>الصلاحية: <strong>الكل</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- جدول المستخدمين الاحترافي -->
+    <div class="table-card-wrapper">
+      <table class="clean-table">
+        <thead>
+          <tr>
+            <th>اسم المستخدم</th>
+            <th>البريد الإلكتروني (Email)</th>
+            <th>رقم الهاتف</th>
+            <th>الصلاحية (Role)</th>
+            <th>العناوين المسجلة</th>
+            <th>تاريخ التسجيل</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of usersList">
+            <td>
+              <div class="user-name-cell">
+                <div class="user-avatar-initial">{{ user.name.charAt(0) }}</div>
+                <strong>{{ user.name }}</strong>
+              </div>
+            </td>
+            <td><span class="email-text">{{ user.email }}</span></td>
+            <td><span class="phone-text"><i class="bi bi-telephone"></i> {{ user.phone }}</span></td>
+            <td>
+              <span class="role-badge" [ngClass]="user.roleClass">
+                {{ user.role === 'admin' ? 'مدير (Admin)' : 'مستخدم (User)' }}
+              </span>
+            </td>
+            <td>
+              <span class="badge-address">
+                <i class="bi bi-geo-alt"></i> {{ user.addressesCount }} عناوين ({{ user.primaryCity }})
+              </span>
+            </td>
+            <td><span class="date-text">{{ user.createdAt }}</span></td>
+            <td>
+              <div class="tbl-actions">
+                <button title="تعديل المستخدم"><i class="bi bi-pencil"></i></button>
+                <button title="حذف الحساب" class="delete"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

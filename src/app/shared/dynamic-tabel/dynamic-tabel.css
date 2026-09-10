@@ -1,0 +1,317 @@
+.table-container {
+ 
+  overflow-x: auto;
+  direction: rtl;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 14px 18px;
+  text-align: right;
+  border-bottom: 1px solid #f0f0f0;
+  border-right: 1px solid #f0f0f0;
+  font-size: 14px;
+  color: #333333;
+}
+
+th:last-child,
+td:last-child {
+  border-right: none;
+}
+
+th {
+  background-color: #ffffff;
+  color: #666666;
+  font-weight: 600;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.cell-with-image {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cell-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.badge-success { background-color: #e6f4ea; color: #1e8e3e; }
+.badge-danger { background-color: #fce8e6; color: #d93025; }
+.badge-warning { background-color: #fef7e0; color: #b06000; }
+.badge-info { background-color: #e8f0fe; color: #1a73e8; }
+.badge-default { background-color: #f1f3f4; color: #5f6368; }
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.more-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #777777;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #ccc;
+  transition: .3s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+}
+
+input:checked + .slider {
+  background-color: #00aeef;
+}
+
+input:checked + .slider:before {
+  transform: translateX(18px);
+}
+
+.slider.round {
+  border-radius: 20px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+.empty-msg {
+  text-align: center;
+  color: #999999;
+  padding: 24px;
+}
+/* الأكواد السابقة الخاصة بك كما هي، وأضف هذا في النهاية: */
+
+.inline-action-menu {
+  position: absolute;
+ 
+  z-index: 9999;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+ 
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #eaecf0;
+  text-align: right;
+  top: 260px;
+    left: 10px;
+}
+
+.inline-action-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  width: 100%;
+  text-align: right;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #344054;
+  transition: background-color 0.2s ease;
+}
+
+.inline-action-menu .dropdown-item:hover {
+  background-color: #f9fafb;
+}
+
+.inline-action-menu .dropdown-item.delete {
+  color: #f04438;
+}
+
+.inline-action-menu .dropdown-item.delete:hover {
+  background-color: #fef3f2;
+}
+.inline-action-menu {
+  position: fixed;
+  z-index: 999999;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  padding: 6px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #eaecf0;
+  text-align: right;
+}
+
+.inline-action-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  width: 100%;
+  text-align: right;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #344054;
+  transition: background-color 0.2s ease;
+}
+
+.inline-action-menu .dropdown-item:hover {
+  background-color: #f9fafb;
+}
+
+.inline-action-menu .dropdown-item.delete {
+  color: #f04438;
+}
+
+.inline-action-menu .dropdown-item.delete:hover {
+  background-color: #fef3f2;
+}
+.actions-cell {
+  display: flex;
+  align-items: center;
+ 
+ 
+}
+/* إضافة خط فاصل بين الأعمدة */
+th, td {
+  padding: 14px 18px;
+  text-align: right;
+  border-bottom: 1px solid #f0f0f0;
+  border-left: 1px solid #f0f0f0; /* إضافة خط فاصل عمودي بين الأعمدة */
+  font-size: 14px;
+  color: #333333;
+}
+
+/* إزالة الخط العمودي الأخير حتى لا يظهر خط زائد في أطراف الجدول */
+th:first-child, td:first-child {
+  border-left: none;
+}
+/* إبقاء خط فاصل لجميع الأعمدة بما فيها الأول والأخير */
+th, td {
+  padding: 14px 18px;
+  text-align: right;
+  border-bottom: 1px solid #f0f0f0;
+  border-left: 1px solid #f0f0f0; /* خط فاصل عمودي بين الأعمدة */
+  font-size: 14px;
+  color: #333333;
+}
+
+.custom-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  padding: 6px 12px;
+  width: fit-content;
+  margin: 20px auto 0 auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  gap: 12px;
+}
+
+.custom-pagination .page-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-pagination .page-btn:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.custom-pagination .page-info {
+  font-size: 15px;
+  color: #111;
+  letter-spacing: 0.5px;
+  border-left: 1px solid #e0e0e0;
+  border-right: 1px solid #e0e0e0;
+  padding: 0 16px;
+}
+
+
+
+/* اللون والهوفر */
+
+th {
+  background-color: #f4f4f5;
+  color: #52525b;
+  font-weight: 600;
+  border-bottom: 2px solid #d4d4d8;
+}
+
+
+tbody tr {
+  background-color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+
+tbody tr:hover {
+  background-color: #f4f4f580 !important;
+}

@@ -1,0 +1,181 @@
+<div class="orders-management-page" dir="rtl">
+  <!-- استدعاء الهيدر الموحد -->
+  <app-header [pageTitle]="'إدارة طلبات المتجر والعملاء (Orders)'" [showBackBtn]="true"></app-header>
+
+  <div class="content-container">
+    
+    <!-- البانر العلوي وإحصائيات الطلبات -->
+    <div class="page-header-banner">
+      <div class="banner-info">
+        <span class="sub-title"><i class="bi bi-clock-history"></i> متابعة الطلبات المباشرة وتحديث حالات الشحن والدفع عبر <code>api/orders/admin/all</code></span>
+        <h1>إدارة طلبات المتجر والعملاء</h1>
+      </div>
+      <div class="banner-actions">
+        <button class="btn-export"><i class="bi bi-download"></i> تصدير الطلبات (CSV)</button>
+        <button class="btn-refresh"><i class="bi bi-arrow-clockwise"></i> تحديث فوري</button>
+      </div>
+    </div>
+
+    <!-- شبكة بطاقات الحالات العلوية -->
+    <div class="status-cards-grid">
+      <div class="status-card active-border">
+        <div class="card-top">
+          <span>كل الطلبات</span>
+          <i class="bi bi-receipt"></i>
+        </div>
+        <h2>685</h2>
+        <small>إجمالي المعاملات</small>
+      </div>
+
+      <div class="status-card">
+        <div class="card-top">
+          <span>قيد الانتظار</span>
+          <i class="bi bi-hourglass-split text-warning"></i>
+        </div>
+        <h2>24</h2>
+        <small class="warning-txt">بحاجة لتأكيد (3 طلبات جديدة)</small>
+      </div>
+
+      <div class="status-card">
+        <div class="card-top">
+          <span>جاري التجهيز</span>
+          <i class="bi bi-box-seam text-info"></i>
+        </div>
+        <h2>38</h2>
+        <small>في المستودع (تجهيز الشحنات)</small>
+      </div>
+
+      <div class="status-card">
+        <div class="card-top">
+          <span>تم الشحن</span>
+          <i class="bi bi-truck text-primary"></i>
+        </div>
+        <h2>76</h2>
+        <small>مع المناديب (تتبع المسار)</small>
+      </div>
+
+      <div class="status-card">
+        <div class="card-top">
+          <span>تم التوصيل</span>
+          <i class="bi bi-check-circle text-success"></i>
+        </div>
+        <h2>528</h2>
+        <small class="success-txt">مكتمل (معدل التسليم 93%)</small>
+      </div>
+
+      <div class="status-card danger-bg">
+        <div class="card-top">
+          <span>ملغي / مرتجع</span>
+          <i class="bi bi-x-circle text-danger"></i>
+        </div>
+        <h2 class="text-danger">19</h2>
+        <small class="danger-txt">طلب ملغي (أسباب متنوعة)</small>
+      </div>
+    </div>
+
+    <!-- شريط البحث، التاريخ، والفلترة الأفقية -->
+    <div class="filter-toolbar-box">
+      <div class="search-and-date">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="بحث برقم الطلب #ZO، اسم العملاء، رقم الهاتف، أو البريد...">
+        </div>
+        <div class="date-picker-badge">
+          <i class="bi bi-calendar-event"></i>
+          <span>هذا الشهر (أكتوبر 2024)</span>
+        </div>
+        <div class="payment-filter-badge">
+          <i class="bi bi-wallet2"></i>
+          <span>كل طرق الدفع</span>
+        </div>
+      </div>
+
+      <!-- أزرار التبويبات الأفقية -->
+      <div class="tabs-filter-row">
+        <button [class.active]="activeTab === 'all'" (click)="filterOrders('all')">كل الطلبات (685)</button>
+        <button [class.active]="activeTab === 'pending'" (click)="filterOrders('pending')">قيد الانتظار (24)</button>
+        <button [class.active]="activeTab === 'processing'" (click)="filterOrders('processing')">جاري التجهيز (38)</button>
+        <button [class.active]="activeTab === 'shipping'" (click)="filterOrders('shipping')">تم الشحن (76)</button>
+        <button [class.active]="activeTab === 'delivered'" (click)="filterOrders('delivered')">تم التوصيل (528)</button>
+        <button [class.active]="activeTab === 'cancelled'" (click)="filterOrders('cancelled')">ملغي (19)</button>
+      </div>
+    </div>
+
+    <!-- جدول الطلبات الرئيسي -->
+    <div class="table-card-wrapper">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>رقم الطلب والتاريخ</th>
+            <th>العميل وبيانات الاتصال</th>
+            <th>المنتجات المطلوبة</th>
+            <th>إجمالي المبلغ</th>
+            <th>عنوان الشحن</th>
+            <th>طريقة الدفع</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of ordersList">
+            <td>
+              <strong class="order-id">{{ order.orderId }}</strong>
+              <span class="order-date">{{ order.date }}</span>
+            </td>
+            <td>
+              <div class="customer-info">
+                <strong>{{ order.customerName }}</strong>
+                <span><i class="bi bi-telephone"></i> {{ order.phone }}</span>
+                <span class="email-sub">{{ order.email }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="product-cell-flex">
+                <img [src]="order.productImg" class="prod-thumb" alt="">
+                <span class="prod-text">{{ order.productsText }}</span>
+              </div>
+            </td>
+            <td>
+              <strong class="amount-text">{{ order.amount }}</strong>
+              <span class="shipping-inc">شامل التوصيل</span>
+            </td>
+            <td>
+              <div class="address-cell">
+                <i class="bi bi-geo-alt-fill"></i>
+                <span>{{ order.shippingAddress }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="payment-cell">
+                <strong>{{ order.paymentMethod }}</strong>
+                <span class="status-dot-text" [ngClass]="order.statusClass">
+                  <i class="bi bi-dot"></i> {{ order.paymentStatus }}
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="tbl-actions">
+                <button title="عرض التفاصيل"><i class="bi bi-eye"></i></button>
+                <button title="طباعة الفاتورة"><i class="bi bi-printer"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- شريط التصفح السفلي (Pagination) -->
+      <div class="pagination-footer">
+        <span class="pagination-info">عرض 1-6 من أصل 685 طلب مسجل</span>
+        <div class="pagination-buttons">
+          <button class="page-btn"><i class="bi bi-chevron-right"></i></button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <span>...</span>
+          <button class="page-btn">115</button>
+          <button class="page-btn"><i class="bi bi-chevron-left"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

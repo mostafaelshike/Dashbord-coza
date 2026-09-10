@@ -1,1 +1,13 @@
-/* You can add global styles to this file, and also import other style files */
+
+@font-face {
+    font-family: 'Cairo';
+    src: url('./assets/Cairo/Cairo-VariableFont_slnt,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+* {
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif !important;
+    padding: 0;
+    margin: 0;
+}

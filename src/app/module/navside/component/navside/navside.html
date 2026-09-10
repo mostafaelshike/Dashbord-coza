@@ -1,0 +1,100 @@
+<aside class="sidebar-container" [class.collapsed]="isCollapsed" dir="rtl">
+  <div class="sidebar-header">
+    <div class="logo-wrapper" (click)="toggleSidebar()" title="اضغط للتكبير / التصغير">
+      <img src="../../../../../assets/images/logo.png" alt="Logo" class="logo-img" />
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of navbarData" class="nav-item">
+        
+        <!-- رابط عادي -->
+        <ng-container *ngIf="!item.children">
+          <a 
+            [routerLink]="item.path" 
+            routerLinkActive="active" 
+            [routerLinkActiveOptions]="{ exact: true }"
+            #rla="routerLinkActive"
+            class="nav-link"
+            [attr.data-title]="item.label">
+            
+            <div class="icon-wrapper">
+              <img [src]="item.icon" [alt]="item.label" class="nav-icon default-icon" />
+            
+            </div>
+
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        </ng-container>
+
+        <!-- قائمة منسدلة (Dropdown) -->
+        <ng-container *ngIf="item.children">
+          <div 
+            class="nav-link dropdown-link" 
+            [class.active]="isParentActive(item)"
+            (click)="handleItemClick(item)"
+            [attr.data-title]="item.label">
+            
+            <div class="icon-wrapper">
+              <img [src]="item.icon" [alt]="item.label" class="nav-icon default-icon" />
+             
+            </div>
+
+            <span class="nav-label">{{ item.label }}</span>
+
+            <svg 
+              class="arrow-icon" 
+              [class.rotated]="item.isOpen" 
+              width="16" 
+              height="16" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              stroke-width="2" 
+              stroke-linecap="round" 
+              stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+
+          <ul class="submenu-list" *ngIf="item.isOpen && !isCollapsed">
+            <li *ngFor="let child of item.children">
+              <a 
+                [routerLink]="child.path" 
+                routerLinkActive="sub-active" 
+                class="submenu-link">
+                <span>{{ child.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </ng-container>
+
+      </li>
+    </ul>
+  </nav>
+
+  <!-- زر تسجيل الخروج في الأسفل تماماً -->
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="openLogoutDialog()" [attr.data-title]="'تسجيل الخروج'">
+      <div class="icon-wrapper">
+        <img src="../../../../../assets/images/logout-02.png" alt="Logout" class="nav-icon"  style="width: 20px; height: 20px;"/>
+      </div>
+      <span class="nav-label">تسجيل الخروج</span>
+    </button>
+  </div>
+
+  <!-- ديلوج التأكيد (Confirm Dialog) -->
+  <div class="confirm-overlay" *ngIf="showLogoutDialog">
+    <div class="custom-confirm-dialog">
+      <div class="confirm-dialog-header">
+        تأكيد تسجيل الخروج
+      </div>
+      
+      <div class="confirm-dialog-footer">
+        <button class="confirm-btn" (click)="confirmLogout()">تأكيد</button>
+        <button class="cancel-btn" (click)="closeLogoutDialog()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</aside>

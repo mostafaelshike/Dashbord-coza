@@ -1,0 +1,134 @@
+<div class="settings-page" dir="rtl">
+  <!-- استدعاء الهيدر الموحد -->
+  <app-header [pageTitle]="'إعدادات النظام والمتجر (Settings)'" [showBackBtn]="true"></app-header>
+
+  <div class="content-container">
+    
+    <!-- البانر العلوي -->
+    <div class="page-header-banner">
+      <div class="banner-info">
+        <span class="sub-title"><i class="bi bi-gear-fill"></i> لوحة التحكم / إعدادات النظام</span>
+        <h1>إعدادات المتجر والتفضيلات العامة</h1>
+        <p>إدارة بيانات المتجر الأساسية، إعدادات الأمان، وتفضيلات الإشعارات والتنبيهات.</p>
+      </div>
+      <button class="btn-save" (click)="saveSettings()">
+        <i class="bi bi-check2-lg"></i> حفظ التغييرات
+      </button>
+    </div>
+
+    <!-- تخطيط الإعدادات (شريط جانبي ومحتوى) -->
+    <div class="settings-layout">
+      
+      <!-- الشريط الجانبي للتبويبات -->
+      <div class="settings-sidebar">
+        <button [class.active]="activeTab === 'general'" (click)="switchTab('general')">
+          <i class="bi bi-shop"></i> إعدادات المتجر العامة
+        </button>
+        <button [class.active]="activeTab === 'profile'" (click)="switchTab('profile')">
+          <i class="bi bi-person-badge"></i> الملف الشخصي للمشرف
+        </button>
+        <button [class.active]="activeTab === 'security'" (click)="switchTab('security')">
+          <i class="bi bi-shield-lock"></i> الأمان وكلمة المرور
+        </button>
+        <button [class.active]="activeTab === 'notifications'" (click)="switchTab('notifications')">
+          <i class="bi bi-bell"></i> التنبيهات والإشعارات
+        </button>
+      </div>
+
+      <!-- محتوى الإعدادات بناءً على التبويب النشط -->
+      <div class="settings-content-card">
+        
+        <!-- 1. إعدادات المتجر العامة -->
+        <div class="settings-section" *ngIf="activeTab === 'general'">
+          <h3>إعدادات المتجر الأساسية</h3>
+          <p class="section-desc">هذه البيانات تظهر للعملاء في واجهة المتجر والفواتير الرسمية.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم المتجر</label>
+              <input type="text" [(ngModel)]="settingsData.storeName">
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني الرسمي</label>
+              <input type="email" [(ngModel)]="settingsData.storeEmail">
+            </div>
+            <div class="form-group">
+              <label>رقم هاتف الدعم الفني</label>
+              <input type="text" [(ngModel)]="settingsData.storePhone">
+            </div>
+            <div class="form-group">
+              <label>العملة الافتراضية</label>
+              <select [(ngModel)]="settingsData.currency">
+                <option>د.ع (دينار عراقي)</option>
+                <option>ر.س (ريال سعودي)</option>
+                <option>$ (دولار أمريكي)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. الملف الشخصي -->
+        <div class="settings-section" *ngIf="activeTab === 'profile'">
+          <h3>الملف الشخصي للمشرف (Admin Profile)</h3>
+          <p class="section-desc">تحديث بيانات حساب المشرف المسؤول عن إدارة النظام.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم المشرف الكامل</label>
+              <input type="text" value="عمر فاروق الشمري">
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني الإداري</label>
+              <input type="email" value="admin@zeer-store.com">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. الأمان -->
+        <div class="settings-section" *ngIf="activeTab === 'security'">
+          <h3>الأمان وتغيير كلمة المرور</h3>
+          <p class="section-desc">احرص على استخدام كلمة مرور قوية تحتوي على حروف وأرقام.</p>
+
+          <div class="form-grid single-col">
+            <div class="form-group">
+              <label>كلمة المرور الحالية</label>
+              <input type="password" placeholder="••••••••••••">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور الجديدة</label>
+              <input type="password" placeholder="••••••••••••">
+            </div>
+            <div class="form-group">
+              <label>تأكيد كلمة المرور الجديدة</label>
+              <input type="password" placeholder="••••••••••••">
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. الإشعارات -->
+        <div class="settings-section" *ngIf="activeTab === 'notifications'">
+          <h3>تفضيلات التنبيهات والإشعارات</h3>
+          <p class="section-desc">اختر الطريقة التي تفضل تلقي التنبيهات بها عند حدوث طلبات جديدة.</p>
+
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input type="checkbox" [(ngModel)]="settingsData.orderNotifications">
+              <span>تنبيهات الطلبات الجديدة داخل لوحة التحكم</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" [(ngModel)]="settingsData.emailAlerts">
+              <span>إرسال ملخص البريد الإلكتروني اليومي للمبيعات</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" [(ngModel)]="settingsData.smsNotifications">
+              <span>تنبيهات الرسائل النصية القصيرة (SMS) للحالات الحرجة</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

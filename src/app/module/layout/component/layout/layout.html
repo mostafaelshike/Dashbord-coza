@@ -1,0 +1,11 @@
+<div class="main-wrapper">
+  <app-navside (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
+
+  <main class="content-area" 
+        [ngClass]="{
+          'content-expanded': !isSideNavOpen, 
+          'content-collapsed': isSideNavOpen
+        }">
+    <router-outlet></router-outlet>
+  </main>
+</div>

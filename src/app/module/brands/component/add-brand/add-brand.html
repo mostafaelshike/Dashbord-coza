@@ -1,0 +1,66 @@
+<div class="add-brand-page" dir="rtl">
+  <!-- استدعاء الهيدر الموحد -->
+  <app-header [pageTitle]="isEditMode ? 'تعديل بيانات الماركة' : 'إضافة ماركة تجارية جديدة'" [showBackBtn]="true"></app-header>
+
+  <div class="content-container">
+    
+    <!-- البانر العلوي -->
+    <div class="page-header-banner">
+      <div class="banner-info">
+        <span class="sub-title"><i class="bi bi-tag-fill"></i> قاعدة البيانات / Brand Schema</span>
+        <h1>{{ isEditMode ? 'تعديل الماركة الحالية' : 'إضافة براند تجاري جديد' }}</h1>
+        <p>إدخال بيانات الماركة المتوافقة مع <code>api/brands</code> (الاسم، شعار الماركة، وعدد المنتجات المرتبطة).</p>
+      </div>
+
+      <div class="banner-actions">
+        <button class="btn-cancel">إلغاء</button>
+        <button class="btn-save" (click)="saveBrand()">
+          <i class="bi bi-check2-lg"></i> {{ isEditMode ? 'حفظ التعديلات' : 'حفظ الماركة' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- نموذج الإدخال الرئيسي -->
+    <div class="form-card-wrapper">
+      <div class="form-section-title">
+        <i class="bi bi-info-circle"></i>
+        <span>البيانات الأساسية للبراند</span>
+      </div>
+
+      <div class="form-grid">
+        
+        <!-- حقل اسم الماركة (Name) -->
+        <div class="form-group">
+          <label>اسم الماركة (Name) <span class="required">*</span></label>
+          <input type="text" [(ngModel)]="brandForm.name" placeholder="مثال: L'Oréal Professionnel أو زير كوليكشن">
+          <span class="input-hint">يجب أن يكون الاسم فريداً (Unique) وغير مكرر في قاعدة البيانات.</span>
+        </div>
+
+        <!-- حقل صورة الشعار (Image) -->
+        <div class="form-group">
+          <label>ملف شعار الماركة <span class="required">*</span></label>
+          <input type="file" (change)="onFileSelected($event)" accept="image/*">
+          <span class="input-hint">اختر صورة من جهازك بصيغة مناسبة.</span>
+        </div>
+
+        <!-- حقل عدد المنتجات (Products Count) -->
+        <div class="form-group">
+          <label>عدد المنتجات المرتبطة (Products Count)</label>
+          <input type="number" [(ngModel)]="brandForm.productsCount" placeholder="0">
+          <span class="input-hint">القيمة الافتراضية تبدأ بـ 0 وتتحدث تلقائياً مع المخزون.</span>
+        </div>
+
+      </div>
+
+      <!-- معاينة سريعة للشعار المدخل -->
+      <div class="preview-box" *ngIf="imagePreview">
+        <span class="preview-label">معاينة الشعار:</span>
+        <div class="preview-img-container">
+          <img [src]="imagePreview" alt="معاينة الشعار">
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

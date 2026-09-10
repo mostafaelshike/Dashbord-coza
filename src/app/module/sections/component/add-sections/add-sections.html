@@ -1,0 +1,48 @@
+<div class="add-section-page" dir="rtl">
+  <app-header [pageTitle]="'إضافة قسم جديد'" [showBackBtn]="true"></app-header>
+
+  <div class="content-wrapper">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>بيانات القسم الجديد</h2>
+        <p>أدخل اسم القسم وارفع صورة واضحة له</p>
+      </div>
+
+      <div class="form-body">
+        <label>
+          اسم القسم <span>*</span>
+          <input
+            type="text"
+            [(ngModel)]="categoryForm.name"
+            placeholder="اكتب اسم القسم"
+            maxlength="60">
+        </label>
+
+        <label class="image-upload-box">
+          صورة القسم <span>*</span>
+          <div class="upload-area" [class.has-image]="imagePreview">
+            <input type="file" accept="image/*" (change)="onFileSelected($event)">
+            
+            <div class="upload-placeholder" *ngIf="!imagePreview">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <span>اضغط لاختيار صورة من جهازك</span>
+              <small>يفضل صورة مربعة بجودة عالية</small>
+            </div>
+
+            <div class="image-preview" *ngIf="imagePreview">
+              <img [src]="imagePreview" alt="معاينة">
+              <button type="button" class="change-btn" (click)="$event.preventDefault()">تغيير الصورة</button>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-cancel" (click)="cancel()">إلغاء</button>
+        <button type="button" class="btn-save" (click)="saveCategory()">
+          <i class="bi bi-check2-lg"></i> حفظ القسم
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

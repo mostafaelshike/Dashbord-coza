@@ -1,0 +1,26 @@
+<header class="header-container">
+  <!-- الجزء الأيمن: سهم الرجوع الاختياري + عنوان الصفحة -->
+  <div class="header-right-side">
+    <button *ngIf="showBackBtn" class="back-arrow-btn" (click)="goBack()" title="رجوع">
+      <i class="bi bi-arrow-right-short"></i>
+    </button>
+    <h1 class="page-title">{{ pageTitle }}</h1>
+  </div>
+
+  <!-- الجزء الأيسر: بيانات المستخدم والإشعارات -->
+  <div class="user-profile">
+    <div class="icon-btn notification-btn" title="الإشعارات">
+      <img src="../../../assets/images/notification-02.png" alt="Notifications">
+      <span class="badge">3</span>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <img src="../../../assets/images/person.png" alt="User Avatar" class="avatar" />
+   
+    <div class="user-info">
+      <span class="user-name">MAHMOUD GOMAA</span>
+      <span class="user-handle">&#64;mohamed.123</span>
+    </div>
+  </div>
+</header>

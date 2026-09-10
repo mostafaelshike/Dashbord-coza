@@ -1,0 +1,71 @@
+<app-header pageTitle="السلايدرز"></app-header>
+
+
+<div class="statistics-page" dir="rtl">
+ 
+  <div class="content-wrapper">
+    <!-- بطاقات الملخص السريع -->
+    <div class="stats-cards-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="stat-info">
+          <span>إجمالي الأرباح السنوية</span>
+          <h3>342,800 ر.س</h3>
+          <small class="positive">+18% عن العام السابق</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+        <div class="stat-info">
+          <span>إجمالي العملاء النشطين</span>
+          <h3>1,850 عميل</h3>
+          <small class="positive">+123 عميل هذا الشهر</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-bag-check"></i></div>
+        <div class="stat-info">
+          <span>إجمالي الطلبات المنفذة</span>
+          <h3>4,120 طلب</h3>
+          <small class="neutral">نسبة نجاح 98.4%</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم الرسوم البيانية -->
+    <div class="charts-row">
+      <div class="chart-box main-wide">
+        <div class="box-header">
+          <h3>حركة نمو المبيعات خلال العام</h3>
+          <span>تحليل تفصيلي لتدفق الإيرادات الشهرية</span>
+        </div>
+        <apx-chart
+          [series]="salesAnalyticsOptions.series!"
+          [chart]="salesAnalyticsOptions.chart!"
+          [xaxis]="salesAnalyticsOptions.xaxis!"
+          [colors]="salesAnalyticsOptions.colors!"
+          [plotOptions]="salesAnalyticsOptions.plotOptions!"
+          [dataLabels]="salesAnalyticsOptions.dataLabels!"
+          [grid]="salesAnalyticsOptions.grid!">
+        </apx-chart>
+      </div>
+
+      <div class="chart-box side-narrow">
+        <div class="box-header">
+          <h3>حصة الفئات من الأرباح</h3>
+          <span>نسبة مساهمة الأقسام الرئيسية</span>
+        </div>
+        <apx-chart
+          [series]="categoriesPerformanceOptions.series!"
+          [chart]="categoriesPerformanceOptions.chart!"
+          [labels]="categoriesPerformanceOptions.labels!"
+          [colors]="categoriesPerformanceOptions.colors!"
+          [legend]="categoriesPerformanceOptions.legend!"
+          [dataLabels]="categoriesPerformanceOptions.dataLabels!">
+        </apx-chart>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,88 @@
+<div class="table-container">
+  <table>
+    <!-- رأس الجدول -->
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns">{{ col.header }}</th>
+      </tr>
+    </thead>
+    
+    <!-- جسم الجدول -->
+    <tbody>
+      <tr *ngFor="let row of data">
+        <td *ngFor="let col of columns">
+          
+          <!-- 1. الصور -->
+          <div *ngIf="col.type === 'image'" class="cell-with-image">
+            <img [src]="row[col.field]?.image || row[col.field]" alt="" class="cell-img">
+            <span>{{ row[col.field]?.text || row[col.field] }}</span>
+          </div>
+
+          <!-- 2. Badges -->
+          <span *ngIf="col.type === 'badge'" class="badge" [ngClass]="getBadgeClass(row[col.field])">
+            {{ row[col.field] }}
+          </span>
+
+          <!-- 3. Toggle switch منفصل -->
+          <label *ngIf="col.type === 'toggle'" class="switch">
+            <input type="checkbox" [checked]="row.statusToggle ?? row.isActive" (change)="onToggleChange(row, $event)">
+            <span class="slider round"></span>
+          </label>
+
+          <!-- 4. الأكشنز والقائمة -->
+          <div *ngIf="col.type === 'actions'" class="actions-cell">
+            <label class="switch">
+              <input type="checkbox" [checked]="row.statusToggle ?? row.isActive" (change)="onToggleChange(row, $event)">
+              <span class="slider round"></span>
+            </label>
+            <button class="more-btn" type="button" (click)="toggleRowMenu(row, $event)">&#8942;</button>
+          </div>
+
+          <!-- 5. النصوص العادية -->
+          <ng-container *ngIf="!col.type || col.type === 'text'">
+            {{ row[col.field] }}
+          </ng-container>
+
+        </td>
+      </tr>
+
+      <!-- في حالة عدم وجود بيانات -->
+      <tr *ngIf="!data || data.length === 0">
+        <td [attr.colspan]="columns.length || 1" class="empty-msg">لا توجد بيانات للعرض</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- تصميم الـ Pagination (يظهر فقط إذا كان showPagination مفعل) -->
+<div class="custom-pagination" *ngIf="showPagination && totalPages > 0">
+  <button type="button" class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">
+    <i class="bi bi-chevron-right"></i>
+  </button>
+  
+  <span class="page-info">
+    <strong>{{ currentPage }}</strong> / {{ totalPages }}
+  </span>
+  
+  <button type="button" class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">
+    <i class="bi bi-chevron-left"></i>
+  </button>
+</div>
+
+<!-- القائمة المنسدلة للـ Actions -->
+<div class="inline-action-menu" *ngIf="activeRow" [style.top.px]="menuTop" [style.left.px]="menuLeft">
+  <button *ngIf="showDetailsAction" type="button" class="dropdown-item details" (click)="onAction('details', activeRow)">
+    <i class="bi bi-eye"></i>
+    <span>تفاصيل</span>
+  </button>
+
+  <button type="button" class="dropdown-item" (click)="onAction('edit', activeRow)">
+    <img src="../../../../../assets/pencil-edit-01.png" alt="تعديل" width="16">
+    <span>تعديل</span>
+  </button>
+
+  <button type="button" class="dropdown-item delete" (click)="onAction('delete', activeRow)">
+    <i class="bi bi-trash"></i>
+    <span>حذف</span>
+  </button>
+</div>
