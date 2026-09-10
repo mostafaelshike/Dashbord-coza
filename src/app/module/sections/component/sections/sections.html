@@ -1,0 +1,144 @@
+<!-- ==================== sections.html ==================== -->
+<div class="sections-page" dir="rtl">
+  <app-header [pageTitle]="'إدارة أقسام المتجر (Categories)'" [showBackBtn]="true"></app-header>
+
+  <div class="content-wrapper">
+    
+    <!-- شريط الإحصائيات العلوي المصغر -->
+    <div class="top-stats-bar">
+      <div class="stat-pill">
+        <i class="bi bi-clock-history"></i>
+        <span>زمن استجابة التنسيقات: <strong>24ms</strong></span>
+      </div>
+      <div class="stat-pill">
+        <i class="bi bi-shield-check"></i>
+        <span>تغطية المخزون بالصور: <strong>98.4%</strong></span>
+      </div>
+      <div class="stat-pill">
+        <i class="bi bi-boxes"></i>
+        <span>إجمالي المنتجات المرتبطة: <strong>1,842</strong></span>
+      </div>
+      <div class="stat-pill">
+        <i class="bi bi-tags"></i>
+        <span>قسم نشط بالمتجر: <strong>{{ sectionsList().length }}</strong></span>
+      </div>
+    </div>
+
+    <!-- شريط التحكم والبحث -->
+    <div class="control-toolbar">
+      <div class="action-buttons">
+        <button class="btn-primary-custom" type="button" (click)="openAddModal()">
+          <i class="bi bi-plus-lg"></i> إضافة قسم جديد
+        </button>
+      </div>
+
+      <div class="view-and-search">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="بحث في الأقسام بالعربية...">
+        </div>
+        
+        <div class="view-switcher">
+          <button [class.active]="!isTableView" (click)="toggleView('grid')">
+            <i class="bi bi-grid-3x3"></i> شبكة كروت
+          </button>
+          <button [class.active]="isTableView" (click)="toggleView('table')">
+            <i class="bi bi-table"></i> جدول تفصيلي
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- عرض الكاردات (Grid View) -->
+    <div class="cards-grid-container" *ngIf="!isTableView">
+      <div class="category-card" *ngFor="let item of filteredSections">
+        <div class="card-img-top">
+          <img [src]="item.img" [alt]="item.title">
+          <span class="badge-id">{{ item.id }}</span>
+          <span class="status-badge"><i class="bi bi-dot"></i> نشط</span>
+        </div>
+        <div class="card-body-content">
+          <span class="item-slug">{{ item.slug }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.desc }}</p>
+        </div>
+        <div class="card-footer-actions">
+          <div class="product-count">
+            <i class="bi bi-box-seam"></i> {{ item.productsCount }} منتج
+          </div>
+          <div class="icon-actions">
+            <button type="button" title="حذف" class="delete" (click)="deleteCategory(item.id)"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- عرض الجدول (Table View) -->
+    <div class="table-container-box" *ngIf="isTableView">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>المعرف</th>
+            <th>صورة القسم</th>
+            <th>اسم القسم</th>
+            <th>المعرف البرمجي (Slug)</th>
+            <th>الوصف المختصر</th>
+            <th>المنتجات</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredSections">
+            <td><strong>{{ item.id }}</strong></td>
+            <td><img [src]="item.img" class="table-img" alt=""></td>
+            <td><strong>{{ item.title }}</strong></td>
+            <td><code>{{ item.slug }}</code></td>
+            <td class="desc-cell">{{ item.desc }}</td>
+            <td>{{ item.productsCount }} منتج</td>
+            <td><span class="badge-active">نشط</span></td>
+            <td>
+              <div class="table-actions">
+                <button type="button" title="حذف" class="delete" (click)="deleteCategory(item.id)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="category-modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="category-modal" (click)="$event.stopPropagation()" dir="rtl">
+    <div class="category-modal-header">
+      <h2>إضافة قسم جديد</h2>
+      <button type="button" class="category-modal-close" (click)="closeModal()" title="إغلاق">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="category-modal-body">
+      <label>اسم القسم <span>*</span>
+        <input type="text" [(ngModel)]="categoryForm.name" placeholder="اكتب اسم القسم">
+      </label>
+
+      <label class="category-image-upload">صورة القسم <span>*</span>
+        <input type="file" accept="image/*" (change)="onFileSelected($event)">
+        <small>اختر صورة من جهازك، وليس رابطًا.</small>
+      </label>
+
+      <div class="category-image-preview" *ngIf="imagePreview">
+        <img [src]="imagePreview" alt="معاينة صورة القسم">
+      </div>
+    </div>
+
+    <div class="category-modal-footer">
+      <button type="button" class="category-cancel" (click)="closeModal()">إلغاء</button>
+      <button type="button" class="category-save" (click)="saveCategory()">
+        <i class="bi bi-check2-lg"></i> حفظ القسم
+      </button>
+    </div>
+  </div>
+</div>

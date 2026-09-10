@@ -1,0 +1,25 @@
+.app-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4000;
+  min-width: 240px;
+  max-width: 90vw;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #166534;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.app-toast.error {
+  background: #b91c1c;
+}
+
+.app-toast.warning {
+  background: #b45309;
+}

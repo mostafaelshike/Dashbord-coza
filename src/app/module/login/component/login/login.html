@@ -1,0 +1,45 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="logo-section">
+      <img src="../../../../../assets/images/logo.png" alt="Zubain Online Logo" class="logo" />
+    </div>
+
+    <div class="welcome-section">
+      <h2>مرحباً بك</h2>
+      <p>سجل دخولك للمتابعة</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="phone">البريد أو رقم الجوال</label>
+        <input
+          type="text"
+          id="phone"
+          formControlName="phone"
+          placeholder="admin@example.com أو 07XXXXXXXXX"
+          dir="rtl"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">كلمة المرور</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="********"
+          />
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="login-error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" class="login-btn" [disabled]="loading()">
+        {{ loading() ? 'جاري الدخول...' : 'تسجيل الدخول' }}
+      </button>
+    </form>
+  </div>
+</div>
