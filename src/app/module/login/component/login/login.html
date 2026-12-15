@@ -9,7 +9,8 @@
       <p>سجل دخولك للمتابعة</p>
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" (input)="errorMessage.set('')" novalidate>
+      
       <div class="form-group">
         <label for="phone">البريد أو رقم الجوال</label>
         <input
@@ -17,10 +18,12 @@
           id="phone"
           formControlName="phone"
           placeholder="admin@example.com أو 07XXXXXXXXX"
+          autocomplete="username"
           dir="rtl"
         />
       </div>
 
+      
       <div class="form-group">
         <label for="password">كلمة المرور</label>
         <div class="password-wrapper">
@@ -29,16 +32,24 @@
             id="password"
             formControlName="password"
             placeholder="********"
+            autocomplete="current-password"
           />
+          <button type="button" class="toggle-password-icon" (click)="togglePasswordVisibility()" tabindex="-1">
+            <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+          </button>
         </div>
       </div>
 
       @if (errorMessage()) {
-        <p class="login-error">{{ errorMessage() }}</p>
+        <p class="login-error" role="alert">{{ errorMessage() }}</p>
       }
 
+      
       <button type="submit" class="login-btn" [disabled]="loading()">
-        {{ loading() ? 'جاري الدخول...' : 'تسجيل الدخول' }}
+        @if (loading()) {
+          <span class="spinner"></span>
+        }
+        <span>{{ loading() ? 'جاري الدخول...' : 'تسجيل الدخول' }}</span>
       </button>
     </form>
   </div>

@@ -8,7 +8,7 @@
   padding: 24px;
 }
 
-/* بطاقات الإحصائيات */
+
 .stats-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -61,7 +61,7 @@
 .stat-info small.positive { color: #10b981; font-weight: 600; font-size: 11px; }
 .stat-info small.neutral { color: #64748b; font-weight: 600; font-size: 11px; }
 
-/* صف الرسوم البيانية */
+
 .charts-row {
   display: grid;
   grid-template-columns: 2fr 1fr;

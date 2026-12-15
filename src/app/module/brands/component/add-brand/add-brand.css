@@ -11,7 +11,7 @@
   margin: 0 auto;
 }
 
-/* البانر العلوي */
+
 .page-header-banner {
   background: #ffffff;
   border-radius: 20px;
@@ -103,7 +103,7 @@
   transform: translateY(-1px);
 }
 
-/* بطاقة النموذج */
+
 .form-card-wrapper {
   background: #ffffff;
   border-radius: 16px;
@@ -173,7 +173,7 @@
   color: #94a3b8;
 }
 
-/* قسم معاينة الصورة */
+
 .preview-box {
   margin-top: 24px;
   padding-top: 20px;

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api-services';
 import { AuthUser, LoginResponse } from '../models/auth';
+import { skipNotificationContext } from './notifaction';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +22,7 @@ export class AuthService {
       ? { email: identifier, password, adminOnly: true }
       : { phone: identifier, password, adminOnly: true };
 
-    return this.api.post<LoginResponse>('api/users/login', payload).pipe(
+    return this.api.post<LoginResponse>('api/users/login', payload, skipNotificationContext()).pipe(
       tap((response) => {
         localStorage.setItem(this.tokenKey, response.token);
         localStorage.setItem(this.userKey, JSON.stringify(response.user));

@@ -1,10 +1,10 @@
 <div class="add-brand-page" dir="rtl">
-  <!-- استدعاء الهيدر الموحد -->
+  
   <app-header [pageTitle]="isEditMode ? 'تعديل بيانات الماركة' : 'إضافة ماركة تجارية جديدة'" [showBackBtn]="true"></app-header>
 
   <div class="content-container">
     
-    <!-- البانر العلوي -->
+    
     <div class="page-header-banner">
       <div class="banner-info">
         <span class="sub-title"><i class="bi bi-tag-fill"></i> قاعدة البيانات / Brand Schema</span>
@@ -20,7 +20,7 @@
       </div>
     </div>
 
-    <!-- نموذج الإدخال الرئيسي -->
+    
     <div class="form-card-wrapper">
       <div class="form-section-title">
         <i class="bi bi-info-circle"></i>
@@ -29,21 +29,21 @@
 
       <div class="form-grid">
         
-        <!-- حقل اسم الماركة (Name) -->
+        
         <div class="form-group">
           <label>اسم الماركة (Name) <span class="required">*</span></label>
           <input type="text" [(ngModel)]="brandForm.name" placeholder="مثال: L'Oréal Professionnel أو زير كوليكشن">
           <span class="input-hint">يجب أن يكون الاسم فريداً (Unique) وغير مكرر في قاعدة البيانات.</span>
         </div>
 
-        <!-- حقل صورة الشعار (Image) -->
+        
         <div class="form-group">
           <label>ملف شعار الماركة <span class="required">*</span></label>
           <input type="file" (change)="onFileSelected($event)" accept="image/*">
           <span class="input-hint">اختر صورة من جهازك بصيغة مناسبة.</span>
         </div>
 
-        <!-- حقل عدد المنتجات (Products Count) -->
+        
         <div class="form-group">
           <label>عدد المنتجات المرتبطة (Products Count)</label>
           <input type="number" [(ngModel)]="brandForm.productsCount" placeholder="0">
@@ -52,7 +52,7 @@
 
       </div>
 
-      <!-- معاينة سريعة للشعار المدخل -->
+      
       <div class="preview-box" *ngIf="imagePreview">
         <span class="preview-label">معاينة الشعار:</span>
         <div class="preview-img-container">

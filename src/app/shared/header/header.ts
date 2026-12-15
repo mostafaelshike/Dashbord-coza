@@ -11,7 +11,7 @@ import { Location } from '@angular/common';
 })
 export class Header {
   @Input() pageTitle: string = '';
-  @Input() showBackBtn: boolean = false; // اختيارى (افتراضياً لا يظهر)
+  @Input() showBackBtn: boolean = false;
 
   constructor(private location: Location) {}
 

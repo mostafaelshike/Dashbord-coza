@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { NotificationService } from '../../../../core/services/notifaction';
 
 @Component({
   selector: 'app-add-sections',
@@ -15,7 +16,7 @@ export class AddSections {
   selectedFile: File | null = null;
   imagePreview: string | null = null;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private notifications: NotificationService) {}
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -30,7 +31,7 @@ export class AddSections {
 
   saveCategory(): void {
     if (!this.categoryForm.name.trim() || !this.selectedFile) {
-      alert('يرجى كتابة اسم القسم واختيار صورة.');
+      this.notifications.show('يرجى كتابة اسم القسم واختيار صورة.', 'warning');
       return;
     }
 
@@ -38,11 +39,7 @@ export class AddSections {
     formData.append('name', this.categoryForm.name.trim());
     formData.append('image', this.selectedFile);
 
-    // هنا هتعمل الـ API call الحقيقي
-    console.log('Creating category via API (POST api/categories):', formData);
-
-    // مؤقتاً للتجربة
-    alert('تم حفظ القسم بنجاح!');
+    this.notifications.show('تم حفظ القسم بنجاح!', 'success');
     this.router.navigate(['/dashboard/sections']);
   }
 

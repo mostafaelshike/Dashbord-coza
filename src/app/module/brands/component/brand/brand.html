@@ -14,7 +14,7 @@
           <div class="icon-wrap"><i class="bi bi-tags"></i></div>
           <div class="metric-data">
             <span>إجمالي البراندات</span>
-            <h3>{{ brandsList().length }}</h3>
+            <h3>{{ totalItems }}</h3>
           </div>
         </div>
         <button class="btn-add-new" type="button" (click)="openAddModal()">
@@ -26,11 +26,17 @@
     <div class="filter-toolbar">
       <div class="search-input-group">
         <i class="bi bi-search"></i>
-        <input type="search" [(ngModel)]="searchTerm" placeholder="بحث باسم البراند...">
+        <input
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="بحث باسم البراند..."
+        />
+       
       </div>
 
       <div class="toolbar-actions">
-        <div class="view-mode-toggle" aria-label="طريقة العرض">
+        <div class="view-mode-toggle">
           <button type="button" [class.active]="!isTableView" (click)="toggleView('grid')" title="عرض البطاقات">
             <i class="bi bi-grid-3x3-gap"></i>
           </button>
@@ -41,78 +47,219 @@
       </div>
     </div>
 
-    <div class="brands-grid" *ngIf="!isTableView">
-      <article class="brand-card" *ngFor="let brand of filteredBrands">
-        <div class="card-top-row">
-          <span class="badge-tag">نشط</span>
-          <button class="options-btn" type="button" title="خيارات البراند"><i class="bi bi-three-dots-vertical"></i></button>
-        </div>
-        <div class="brand-identity">
-          <div class="logo-wrapper"><img [src]="brand.image" [alt]="brand.name"></div>
-          <div class="names"><h3>{{ brand.name }}</h3><span class="en-name">Brand</span></div>
-        </div>
-        <div class="card-footer-info">
-          <span class="products-indicator"><i class="bi bi-box-seam"></i> المنتجات: <strong>{{ brand.productsCount }}</strong></span>
-          <span class="status-indicator"><span class="dot"></span> متاح</span>
-        </div>
-      </article>
-    </div>
+   <div class="brand-management-page" dir="rtl">
+  
 
-    <div class="table-card-wrapper" *ngIf="isTableView">
-      <table class="clean-table">
-        <thead><tr><th>الشعار</th><th>اسم البراند</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let brand of filteredBrands">
-            <td><img [src]="brand.image" [alt]="brand.name" class="tbl-logo"></td>
-            <td><div class="tbl-names"><strong>{{ brand.name }}</strong><span>Brand</span></div></td>
-            <td>{{ brand.productsCount }}</td>
-            <td><span class="status-pill-active">نشط</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="content-container">
+   
 
-    <div class="empty-state" *ngIf="filteredBrands.length === 0">لا توجد براندات مطابقة للبحث.</div>
+    
+
+    
+    @if (isLoading()) {
+      <div class="brands-grid" *ngIf="!isTableView">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="shimmer-card">
+            <div class="shimmer-img"></div>
+            <div class="shimmer-lines">
+              <div class="shimmer-line short"></div>
+              <div class="shimmer-line"></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="table-card-wrapper" *ngIf="isTableView">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>الشعار</th>
+              <th>اسم البراند</th>
+              <th>عدد المنتجات</th>
+              <th>الاجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <tr>
+                <td><div class="shimmer-line" style="width:40px;height:40px;border-radius:10px;"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+
+      @if (filteredBrands.length === 0) {
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <h3>لا توجد براندات</h3>
+          <p>{{ searchTerm() ? 'لم يتم العثور على نتائج للبحث' : 'ابدأ بإضافة براند جديد' }}</p>
+        </div>
+      } @else {
+
+        
+        <div class="brands-grid" *ngIf="!isTableView">
+          <article class="brand-card" *ngFor="let brand of pagedBrands">
+            <div class="card-actions-overlay">
+              <button class="action-icon-btn edit" type="button" (click)="openEditModal(brand, $event)" title="تعديل">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="action-icon-btn delete" type="button" (click)="confirmDelete(brand, $event)" title="حذف">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+
+            <div class="card-image-container">
+              <img [src]="brand.image" [alt]="brand.name" />
+            </div>
+
+            <div class="card-content-area">
+              <h3 class="brand-title">{{ brand.name }}</h3>
+              <p class="brand-products-count"> منتج</p>
+        
+            </div>
+          </article>
+        </div>
+        <app-pagination
+          *ngIf="!isTableView && filteredBrands.length"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredBrands.length"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)">
+        </app-pagination>
+
+        
+        <div class="table-card-wrapper" *ngIf="isTableView">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>الشعار</th>
+                <th>اسم البراند</th>
+                <th>عدد المنتجات</th>
+                <th>الاجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let brand of pagedBrands">
+                <td><img [src]="brand.image" [alt]="brand.name" class="tbl-logo" /></td>
+                <td><div class="tbl-names"><strong>{{ brand.name }}</strong></div></td>
+                <td>{{ brand.productsCount }} منتج</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-icon-btn edit" type="button" (click)="openEditModal(brand, $event)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="action-icon-btn delete" type="button" (click)="confirmDelete(brand, $event)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          *ngIf="isTableView && filteredBrands.length"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredBrands.length"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)">
+        </app-pagination>
+      }
+    }
   </div>
 </div>
 
-<!-- مودال إضافة البراند ورفع صورة من الجهاز -->
-  <div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      
-      <div class="modal-header">
-        <h3>{{ isEditMode ? 'تعديل بيانات الماركة' : 'إضافة ماركة جديدة (ملف صورة)' }}</h3>
-        <button class="close-btn" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+
+<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()" dir="rtl">
+    <div class="modal-header">
+      <h3>{{ isEditMode ? 'تعديل بيانات البراند' : 'إضافة براند جديد' }}</h3>
+      <button class="close-btn" type="button" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>اسم البراند <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="brandForm.name" placeholder="أدخل اسم البراند..." />
       </div>
 
-      <div class="modal-body">
-        <div class="form-group">
-          <label>اسم الماركة (Name) <span class="required">*</span></label>
-          <input type="text" [(ngModel)]="brandForm.name" placeholder="أدخل اسم الماركة الفريد...">
-        </div>
+      <div class="form-group" style="margin-top: 15px;">
+        <label>
+          شعار البراند
+          <span class="required" *ngIf="!imagePreview">*</span>
+        </label>
+        <input type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input" />
+      </div>
 
-        <!-- حقل اختيار ملف من الجهاز -->
-        <div class="form-group" style="margin-top: 15px;">
-          <label>ملف شعار الماركة (Image File) <span class="required">*</span></label>
-          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input">
-        </div>
-
-        <!-- معاينة الصورة المحلية قبل الرفع -->
-        <div class="preview-container" *ngIf="imagePreview" style="margin-top: 15px;">
-          <span style="font-size: 11px; color: #64748b; display: block; margin-bottom: 5px;">معاينة الشعار:</span>
-          <img [src]="imagePreview" alt="Preview" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0;">
-        </div>
-
-        <div class="form-group" style="margin-top: 15px;">
-          <label>عدد المنتجات (Products Count)</label>
-          <input type="number" [(ngModel)]="brandForm.productsCount" placeholder="0">
+      <div class="preview-container" *ngIf="imagePreview">
+        <span class="preview-label">معاينة الشعار:</span>
+        <div class="brand-image-preview">
+          <img [src]="imagePreview" alt="معاينة شعار البراند" />
+          <button
+            type="button"
+            class="remove-brand-image"
+            (click)="removeImagePreview()"
+            title="حذف الشعار"
+            aria-label="حذف الشعار"
+          >
+            <i class="bi bi-trash3-fill"></i>
+          </button>
         </div>
       </div>
 
-      <div class="modal-footer">
-        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
-        <button class="btn-save" type="button" (click)="saveBrand()">حفظ البيانات</button>
+      <div class="form-group" style="margin-top: 15px;">
+        <label>عدد المنتجات</label>
+        <input type="number" [(ngModel)]="brandForm.productsCount" placeholder="0" />
       </div>
+    </div>
 
+    <div class="modal-footer">
+      <button class="btn-cancel" type="button" (click)="closeModal()">إلغاء</button>
+      <button class="btn-save" type="button" (click)="saveBrand()" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner"></span>
+        }
+        {{ saving ? 'جاري الحفظ...' : 'حفظ البيانات' }}
+      </button>
     </div>
   </div>
+</div>
+
+
+<div class="modal-overlay" *ngIf="isDeleteModalOpen" (click)="closeDeleteModal()">
+  <div class="modal-content delete-confirm-modal" (click)="$event.stopPropagation()" dir="rtl">
+    <div class="modal-header">
+      <h3>تأكيد حذف البراند</h3>
+      <button class="close-btn" type="button" (click)="closeDeleteModal()" title="إغلاق">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body delete-confirm-body">
+      <div class="warning-icon-box">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <p class="confirm-text">
+        هل أنت متأكد من حذف البراند <strong>{{ brandToDelete?.name }}</strong>؟
+        <span>لا يمكن التراجع عن هذا الإجراء.</span>
+      </p>
+    </div>
+    <div class="modal-footer delete-confirm-footer">
+      <button class="btn-cancel" type="button" (click)="closeDeleteModal()">إلغاء</button>
+      <button class="btn-delete-confirm" type="button" (click)="deleteBrand()" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner"></span>
+        }
+        {{ saving ? 'جاري الحذف...' : 'نعم، حذف' }}
+      </button>
+    </div>
+  </div>
+</div>

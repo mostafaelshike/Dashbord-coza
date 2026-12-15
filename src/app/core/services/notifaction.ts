@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HttpContext, HttpContextToken } from '@angular/common/http';
 
-// Token لتجاوز التنبيهات في الـ Interceptor عند الحاجة
 export const BYPASS_NOTIFICATION = new HttpContextToken<boolean>(() => false);
 
 export function skipNotificationContext(): HttpContext {

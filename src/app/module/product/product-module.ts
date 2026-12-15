@@ -5,6 +5,7 @@ import { Header } from '../../shared/header/header';
 import { ProductRoutingModule } from './product-routing-module';
 import { Product } from './component/product/product';
 import { AddProduct } from './component/add-product/add-product';
+import { Pagination } from '../../shared/pagination/pagination';
 
 
 @NgModule({
@@ -16,7 +17,8 @@ import { AddProduct } from './component/add-product/add-product';
     CommonModule,
     FormsModule,
     ProductRoutingModule,
-    Header
+    Header,
+    Pagination
   ]
 })
 export class ProductModule { }

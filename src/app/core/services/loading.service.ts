@@ -8,14 +8,24 @@ import { distinctUntilChanged } from 'rxjs/operators';
 export class LoadingService {
   private readonly _activeRequests = new BehaviorSubject<number>(0);
   private readonly _isLoadingVisible = new BehaviorSubject<boolean>(false);
+  private loadingStartedAt = 0;
+  private hideTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly isLoading$: Observable<boolean> = this._isLoadingVisible.pipe(
     distinctUntilChanged()
   );
 
   show(): void {
+    if (this.hideTimer) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = undefined;
+    }
+
+    if (this._activeRequests.value === 0) {
+      this.loadingStartedAt = Date.now();
+      this._isLoadingVisible.next(true);
+    }
     this._activeRequests.next(this._activeRequests.value + 1);
-    this._isLoadingVisible.next(true);
   }
 
   hide(): void {
@@ -25,7 +35,11 @@ export class LoadingService {
       this._activeRequests.next(nextCount);
 
       if (nextCount === 0) {
-        this._isLoadingVisible.next(false);
+        const remainingTime = Math.max(0, 1000 - (Date.now() - this.loadingStartedAt));
+        this.hideTimer = setTimeout(() => {
+          this.hideTimer = undefined;
+          this._isLoadingVisible.next(false);
+        }, remainingTime);
       }
     }
   }

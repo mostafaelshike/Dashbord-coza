@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Header } from '../../shared/header/header';
 import { StatisticsRoutingModule } from './statistics-routing-module';
 import { Statistics } from './component/statistics/statistics';
-import { NgApexchartsModule } from 'ng-apexcharts'; // أضف هذا السطر
+import { NgApexchartsModule } from 'ng-apexcharts';
 
 @NgModule({
   declarations: [
@@ -13,7 +13,7 @@ import { NgApexchartsModule } from 'ng-apexcharts'; // أضف هذا السطر
     CommonModule,
     StatisticsRoutingModule,
     Header,
-    NgApexchartsModule // أضف هذا السطر هنا أيضاً
+    NgApexchartsModule
   ]
 })
 export class StatisticsModule { }

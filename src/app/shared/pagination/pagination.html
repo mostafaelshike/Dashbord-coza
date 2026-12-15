@@ -1,0 +1,31 @@
+<nav class="pagination-control" aria-label="ترقيم الصفحات" dir="rtl">
+  <span class="pagination-count">
+    عرض {{ firstItem }}–{{ lastItem }} من {{ totalItems }}
+  </span>
+  <div class="pagination-actions">
+    <label class="page-size-control">
+      <span>لكل صفحة</span>
+      <select [value]="pageSize" (change)="changePageSize($event)" aria-label="عدد العناصر في الصفحة">
+        <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+      </select>
+    </label>
+    <button type="button" (click)="changePage(currentPage - 1)" [disabled]="currentPage <= 1">
+      السابق
+    </button>
+    <div class="page-numbers" aria-label="صفحات النتائج">
+      <button
+        *ngFor="let page of visiblePages"
+        type="button"
+        class="page-number"
+        [class.active]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null"
+        [attr.aria-label]="'الصفحة ' + page"
+        (click)="changePage(page)">
+        {{ page }}
+      </button>
+    </div>
+    <button type="button" (click)="changePage(currentPage + 1)" [disabled]="currentPage >= totalPages">
+      التالي
+    </button>
+  </div>
+</nav>

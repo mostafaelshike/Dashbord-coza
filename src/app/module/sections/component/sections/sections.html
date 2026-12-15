@@ -1,10 +1,9 @@
-<!-- ==================== sections.html ==================== -->
 <div class="sections-page" dir="rtl">
   <app-header [pageTitle]="'إدارة أقسام المتجر (Categories)'" [showBackBtn]="true"></app-header>
 
   <div class="content-wrapper">
+
     
-    <!-- شريط الإحصائيات العلوي المصغر -->
     <div class="top-stats-bar">
       <div class="stat-pill">
         <i class="bi bi-clock-history"></i>
@@ -20,11 +19,11 @@
       </div>
       <div class="stat-pill">
         <i class="bi bi-tags"></i>
-        <span>قسم نشط بالمتجر: <strong>{{ sectionsList().length }}</strong></span>
+        <span>قسم نشط بالمتجر: <strong>{{ totalItems }}</strong></span>
       </div>
     </div>
 
-    <!-- شريط التحكم والبحث -->
+    
     <div class="control-toolbar">
       <div class="action-buttons">
         <button class="btn-primary-custom" type="button" (click)="openAddModal()">
@@ -35,9 +34,17 @@
       <div class="view-and-search">
         <div class="search-box">
           <i class="bi bi-search"></i>
-          <input type="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="بحث في الأقسام بالعربية...">
+          <input
+            type="search"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="ابحث بالاسم أو المعرف..."
+          />
+          @if (searchTerm()) {
+           
+          }
         </div>
-        
+
         <div class="view-switcher">
           <button [class.active]="!isTableView" (click)="toggleView('grid')">
             <i class="bi bi-grid-3x3"></i> شبكة كروت
@@ -49,95 +56,242 @@
       </div>
     </div>
 
-    <!-- عرض الكاردات (Grid View) -->
-    <div class="cards-grid-container" *ngIf="!isTableView">
-      <div class="category-card" *ngFor="let item of filteredSections">
-        <div class="card-img-top">
-          <img [src]="item.img" [alt]="item.title">
-          <span class="badge-id">{{ item.id }}</span>
-          <span class="status-badge"><i class="bi bi-dot"></i> نشط</span>
-        </div>
-        <div class="card-body-content">
-          <span class="item-slug">{{ item.slug }}</span>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.desc }}</p>
-        </div>
-        <div class="card-footer-actions">
-          <div class="product-count">
-            <i class="bi bi-box-seam"></i> {{ item.productsCount }} منتج
+    
+    @if (isLoading()) {
+      
+      <div class="cards-grid-container" *ngIf="!isTableView">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="category-card shimmer-card">
+            <div class="card-img-top shimmer-bg"></div>
+            <div class="card-body-content">
+              <div class="shimmer-line short"></div>
+              <div class="shimmer-line medium"></div>
+              <div class="shimmer-line long"></div>
+            </div>
+            <div class="card-footer-actions">
+              <div class="shimmer-line short"></div>
+              <div class="shimmer-circle"></div>
+            </div>
           </div>
-          <div class="icon-actions">
-            <button type="button" title="حذف" class="delete" (click)="deleteCategory(item.id)"><i class="bi bi-trash"></i></button>
-          </div>
-        </div>
+        }
       </div>
-    </div>
 
-    <!-- عرض الجدول (Table View) -->
-    <div class="table-container-box" *ngIf="isTableView">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>المعرف</th>
-            <th>صورة القسم</th>
-            <th>اسم القسم</th>
-            <th>المعرف البرمجي (Slug)</th>
-            <th>الوصف المختصر</th>
-            <th>المنتجات</th>
-            <th>الحالة</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of filteredSections">
-            <td><strong>{{ item.id }}</strong></td>
-            <td><img [src]="item.img" class="table-img" alt=""></td>
-            <td><strong>{{ item.title }}</strong></td>
-            <td><code>{{ item.slug }}</code></td>
-            <td class="desc-cell">{{ item.desc }}</td>
-            <td>{{ item.productsCount }} منتج</td>
-            <td><span class="badge-active">نشط</span></td>
-            <td>
-              <div class="table-actions">
-                <button type="button" title="حذف" class="delete" (click)="deleteCategory(item.id)"><i class="bi bi-trash"></i></button>
+      
+      <div class="table-container-box" *ngIf="isTableView">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المعرف</th>
+              <th>صورة القسم</th>
+              <th>اسم القسم</th>
+              <th>المعرف البرمجي (Slug)</th>
+              <th>الوصف المختصر</th>
+              <th>المنتجات</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <tr>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-circle" style="width: 36px; height: 36px;"></div></td>
+                <td><div class="shimmer-line medium"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-line long"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+                <td><div class="shimmer-line short"></div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+
+      
+      @if (filteredSections.length === 0) {
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <h3>لا توجد أقسام</h3>
+          <p>{{ searchTerm() ? 'لم يتم العثور على نتائج للبحث' : 'ابدأ بإضافة قسم جديد للمتجر' }}</p>
+          @if (!searchTerm()) {
+           
+          }
+        </div>
+      } @else {
+
+        
+        <div class="cards-grid-container" *ngIf="!isTableView">
+          <div class="category-card" *ngFor="let item of pagedSections">
+            <div class="card-img-top">
+              <img [src]="item.img" [alt]="item.title">
+              <span class="badge-id">{{ item.id }}</span>
+              <span class="status-badge"><i class="bi bi-dot"></i> نشط</span>
+            </div>
+            <div class="card-body-content">
+              <span class="item-slug">{{ item.slug }}</span>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.desc }}</p>
+            </div>
+            <div class="card-footer-actions">
+              <div class="product-count">
+                <i class="bi bi-box-seam"></i> {{ item.productsCount }} منتج
               </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+              <div class="icon-actions">
+                <button type="button" title="تعديل" class="edit" (click)="openEditModal(item)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" title="حذف" class="delete" (click)="deleteCategory(item)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <app-pagination
+          *ngIf="!isTableView && filteredSections.length"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredSections.length"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)">
+        </app-pagination>
+
+        
+        <div class="table-container-box" *ngIf="isTableView">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>المعرف</th>
+                <th>صورة القسم</th>
+                <th>اسم القسم</th>
+                <th>المعرف البرمجي (Slug)</th>
+                <th>الوصف المختصر</th>
+                <th>المنتجات</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of pagedSections">
+                <td><strong>{{ item.id }}</strong></td>
+                <td><img [src]="item.img" class="table-img" alt=""></td>
+                <td><strong>{{ item.title }}</strong></td>
+                <td><code>{{ item.slug }}</code></td>
+                <td class="desc-cell">{{ item.desc }}</td>
+                <td>{{ item.productsCount }} منتج</td>
+                <td><span class="badge-active">نشط</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" title="تعديل" class="edit" (click)="openEditModal(item)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" title="حذف" class="delete" (click)="deleteCategory(item)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          *ngIf="isTableView && filteredSections.length"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredSections.length"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)">
+        </app-pagination>
+      }
+    }
 
   </div>
 </div>
 
+
 <div class="category-modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
   <div class="category-modal" (click)="$event.stopPropagation()" dir="rtl">
     <div class="category-modal-header">
-      <h2>إضافة قسم جديد</h2>
+      <h2>{{ isEditing ? 'تعديل القسم' : 'إضافة قسم جديد' }}</h2>
       <button type="button" class="category-modal-close" (click)="closeModal()" title="إغلاق">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
     <div class="category-modal-body">
-      <label>اسم القسم <span>*</span>
+      <label>
+        اسم القسم
         <input type="text" [(ngModel)]="categoryForm.name" placeholder="اكتب اسم القسم">
       </label>
 
-      <label class="category-image-upload">صورة القسم <span>*</span>
+      <label class="category-image-upload">
+        صورة القسم
         <input type="file" accept="image/*" (change)="onFileSelected($event)">
         <small>اختر صورة من جهازك، وليس رابطًا.</small>
       </label>
 
       <div class="category-image-preview" *ngIf="imagePreview">
         <img [src]="imagePreview" alt="معاينة صورة القسم">
+        <button
+          type="button"
+          class="remove-category-image"
+          (click)="removeImagePreview()"
+          title="حذف الصورة"
+          aria-label="حذف الصورة"
+        >
+          <i class="bi bi-trash3-fill"></i>
+        </button>
       </div>
     </div>
 
     <div class="category-modal-footer">
       <button type="button" class="category-cancel" (click)="closeModal()">إلغاء</button>
-      <button type="button" class="category-save" (click)="saveCategory()">
-        <i class="bi bi-check2-lg"></i> حفظ القسم
+      <button type="button" class="category-save" (click)="saveCategory()" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner"></span>
+        }
+        <i class="bi bi-check2-lg"></i>
+        {{ isEditing ? 'تعديل القسم' : 'حفظ القسم' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div class="category-modal-overlay" *ngIf="isDeleteModalOpen" (click)="closeDeleteModal()">
+  <div class="category-modal delete-confirm-modal" (click)="$event.stopPropagation()" dir="rtl">
+    <div class="category-modal-header">
+      <h2>تأكيد الحذف</h2>
+      <button type="button" class="category-modal-close" (click)="closeDeleteModal()" title="إغلاق">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="category-modal-body">
+      <div class="warning-icon-box">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <p class="confirm-text">
+        هل أنت متأكد من حذف القسم<br>
+        <strong>{{ categoryToDelete?.title }}</strong>؟<br>
+        لا يمكن التراجع عن هذا الإجراء.
+      </p>
+    </div>
+
+    <div class="category-modal-footer">
+      <button type="button" class="category-cancel" (click)="closeDeleteModal()">إلغاء</button>
+      <button
+        type="button"
+        class="category-delete-confirm"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting"
+      >
+        @if (isDeleting) {
+          <span class="spinner"></span>
+        }
+        <i class="bi bi-trash"></i> حذف القسم
       </button>
     </div>
   </div>

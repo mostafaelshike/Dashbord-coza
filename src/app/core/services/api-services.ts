@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environement/environement';
 
@@ -20,8 +20,8 @@ export class ApiService {
     return this.http.get<T>(this.url(path), { params });
   }
 
-  post<T>(path: string, body: unknown = {}): Observable<T> {
-    return this.http.post<T>(this.url(path), body);
+  post<T>(path: string, body: unknown = {}, context?: HttpContext): Observable<T> {
+    return this.http.post<T>(this.url(path), body, { context });
   }
 
   put<T>(path: string, body: unknown = {}): Observable<T> {

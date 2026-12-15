@@ -11,7 +11,7 @@
   margin: 0 auto;
 }
 
-/* البانر العلوي */
+
 .page-header-banner {
   background: #ffffff;
   border-radius: 20px;
@@ -74,7 +74,7 @@
   transform: translateY(-1px);
 }
 
-/* التخطيط (Layout) */
+
 .settings-layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -87,7 +87,7 @@
   }
 }
 
-/* الشريط الجانبي للتبويبات */
+
 .settings-sidebar {
   background: #ffffff;
   border-radius: 16px;
@@ -130,7 +130,7 @@
   color: #d97706;
 }
 
-/* بطاقة المحتوى */
+
 .settings-content-card {
   background: #ffffff;
   border-radius: 16px;
@@ -152,7 +152,7 @@
   margin: 0 0 24px 0;
 }
 
-/* نموذج الإدخال */
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -198,7 +198,7 @@
   background: #fff;
 }
 
-/* قائمة مربعات الاختيار */
+
 .checkbox-list {
   display: flex;
   flex-direction: column;

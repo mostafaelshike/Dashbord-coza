@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { UsersApi } from '../../../../core/services/catalog-api';
 
 @Component({
   selector: 'app-users',
@@ -6,63 +7,163 @@ import { Component } from '@angular/core';
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
-export class Users {
-  // بيانات تجريبية للمستخدمين متوافقة تماماً مع الـ Schema
-  usersList = [
-    {
-      id: '65f1a2b3c4d5e6f7a8b9d001',
-      name: 'عمر فاروق الشمري',
-      email: 'omar.shammary@gmail.com',
-      phone: '+964 770 123 4567',
-      role: 'admin',
-      roleClass: 'role-admin',
-      addressesCount: 2,
-      primaryCity: 'بغداد',
-      createdAt: '2024-10-15'
-    },
-    {
-      id: '65f1a2b3c4d5e6f7a8b9d002',
-      name: 'سارة عبد الرحمن الكعبي',
-      email: 'sara.alkaabi@outlook.com',
-      phone: '+964 780 987 6543',
-      role: 'user',
-      roleClass: 'role-user',
-      addressesCount: 1,
-      primaryCity: 'أربيل',
-      createdAt: '2024-10-18'
-    },
-    {
-      id: '65f1a2b3c4d5e6f7a8b9d003',
-      name: 'حيدر جاسم الموسوي',
-      email: 'haider.almousawi@yahoo.com',
-      phone: '+964 750 334 1122',
-      role: 'user',
-      roleClass: 'role-user',
-      addressesCount: 3,
-      primaryCity: 'البصرة',
-      createdAt: '2024-10-20'
-    },
-    {
-      id: '65f1a2b3c4d5e6f7a8b9d004',
-      name: 'مروة حسن الدليمي',
-      email: 'marwa.dulaimi@gmail.com',
-      phone: '+964 771 889 0011',
-      role: 'user',
-      roleClass: 'role-user',
-      addressesCount: 1,
-      primaryCity: 'بغداد',
-      createdAt: '2024-10-22'
-    },
-    {
-      id: '65f1a2b3c4d5e6f7a8b9d005',
-      name: 'أحمد رعد السعدي',
-      email: 'ahmed.raad92@gmail.com',
-      phone: '+964 782 555 4433',
-      role: 'user',
-      roleClass: 'role-user',
-      addressesCount: 2,
-      primaryCity: 'النجف الأشرف',
-      createdAt: '2024-10-23'
+export class Users implements OnInit {
+  isLoading = signal(false);
+  isDeleteModalOpen = false;
+  saving = false;
+
+  searchTerm = signal('');
+
+  roleFilter = signal<'all' | 'admin' | 'user'>('all');
+
+  usersList = signal<any[]>([]);
+  currentPage = 1;
+  pageSize = 10;
+  totalItems = 0;
+  userToDelete: any = null;
+
+  filteredUsers = computed(() => {
+    let list = [...this.usersList()];
+    const term = this.searchTerm().trim().toLowerCase();
+    const role = this.roleFilter();
+
+    if (term) {
+      list = list.filter((u) =>
+        `${u.name} ${u.email} ${u.phone}`.toLowerCase().includes(term)
+      );
     }
-  ];
+
+    if (role !== 'all') {
+      list = list.filter((u) => u.role === role);
+    }
+
+    return list;
+  });
+
+  constructor(private usersApi: UsersApi) {}
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.isLoading.set(true);
+    const startTime = Date.now();
+
+    this.usersApi.listAll().subscribe({
+      next: (users: any) => {
+        const data = Array.isArray(users) ? users : [];
+        this.usersList.set(data.map((user: any) => this.mapUser(user)));
+        this.totalItems = data.length;
+        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize)));
+        this.ensureMinLoadingTime(startTime);
+      },
+      error: () => {
+        this.ensureMinLoadingTime(startTime);
+      },
+    });
+  }
+
+  private ensureMinLoadingTime(startTime: number, minTime = 2000): void {
+    const elapsed = Date.now() - startTime;
+    if (elapsed < minTime) {
+      setTimeout(() => this.isLoading.set(false), minTime - elapsed);
+    } else {
+      this.isLoading.set(false);
+    }
+  }
+
+  private mapUser(user: any) {
+    return {
+      ...user,
+      id: user._id || user.id,
+      roleClass: user.role === 'admin' ? 'role-admin' : 'role-user',
+      addressesCount: user.addresses?.length ?? 0,
+      primaryCity: user.addresses?.[0]?.city ?? '-',
+      createdAt: user.createdAt
+        ? new Date(user.createdAt).toLocaleDateString('ar-IQ')
+        : '-',
+    };
+  }
+
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+    this.currentPage = 1;
+  }
+
+  clearSearch(): void {
+    this.searchTerm.set('');
+    this.currentPage = 1;
+  }
+
+  onRoleFilterChange(value: string): void {
+    this.roleFilter.set(value as 'all' | 'admin' | 'user');
+    this.currentPage = 1;
+    this.load();
+  }
+
+  changePage(page: number): void {
+    this.currentPage = page;
+  }
+
+  changePageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+  }
+
+  get pagedUsers(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredUsers().slice(start, start + this.pageSize);
+  }
+
+  openDeleteModal(user: any): void {
+    this.userToDelete = user;
+    this.isDeleteModalOpen = true;
+  }
+
+  closeDeleteModal(): void {
+    this.isDeleteModalOpen = false;
+    this.userToDelete = null;
+  }
+
+  confirmDelete(): void {
+    if (!this.userToDelete || this.saving) return;
+
+    this.saving = true;
+    const id = this.userToDelete.id;
+    const startTime = Date.now();
+
+    this.usersApi.delete(id).subscribe({
+      next: () => {
+        this.usersList.update((list) => list.filter((u) => u.id !== id));
+        this.totalItems = Math.max(0, this.totalItems - 1);
+        if (this.usersList().length === 0 && this.currentPage > 1) {
+          this.currentPage -= 1;
+        } 
+        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize)));
+        this.finishDeleting(startTime);
+      },
+      error: () => {
+        this.saving = false;
+      },
+    });
+  }
+
+  private finishDeleting(startTime: number): void {
+    const elapsed = Date.now() - startTime;
+    const minTime = 800;
+
+    const closeAndRefresh = () => {
+      this.saving = false;
+      this.closeDeleteModal();
+      this.isLoading.set(true);
+      setTimeout(() => this.isLoading.set(false), 1400);
+    };
+
+    if (elapsed < minTime) {
+      setTimeout(closeAndRefresh, minTime - elapsed);
+    } else {
+      closeAndRefresh();
+    }
+  }
 }

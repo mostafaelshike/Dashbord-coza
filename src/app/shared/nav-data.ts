@@ -7,7 +7,6 @@ export interface NavItem {
   path?: string;
   label: string;
   icon: string;
- 
   children?: NavChild[];
   isOpen?: boolean;
 }
@@ -16,36 +15,36 @@ export const NAVBAR_DATA: NavItem[] = [
   {
     path: '/dashboard/statistics', 
     label: 'الإحصائيات', 
-    icon: 'assets/images/home.svg',
+    icon: 'bi bi-grid-1x2',
   },
   { 
     path: '/dashboard/sections', 
     label: 'الأقسام', 
-    icon: 'assets/images/offree-consults.svg',
+    icon: 'bi bi-collection',
   },
   { 
     path: '/dashboard/brands', 
     label: 'العلامات التجارية', 
-    icon: 'assets/images/brands.svg',
+    icon: 'bi bi-tags',
   },
   { 
     path: '/dashboard/product',
     label: 'المنتجات',
-    icon: 'assets/images/market-partners.svg',
+    icon: 'bi bi-box-seam',
   },
   { 
     path: '/dashboard/orders',
     label: 'الطلبات', 
-    icon: 'assets/images/zones.svg',
+    icon: 'bi bi-bag-check',
   }, 
   { 
     path: '/dashboard/users',
     label: 'المستخدمين', 
-    icon: 'assets/images/our-story.svg', 
+    icon: 'bi bi-people', 
   },
   {
     path: '/dashboard/sting', 
     label: 'الإعدادات',
-    icon: 'assets/images/our-support.svg', 
+    icon: 'bi bi-gear', 
   },
 ];

@@ -6,6 +6,7 @@ import { SectionsRoutingModule } from './sections-routing-module';
 import { Sections } from './component/sections/sections';
 import { Header } from '../../shared/header/header';
 import { AddSections } from './component/add-sections/add-sections';
+import { Pagination } from '../../shared/pagination/pagination';
 
 @NgModule({
   declarations: [
@@ -16,7 +17,8 @@ import { AddSections } from './component/add-sections/add-sections';
     CommonModule,
     FormsModule,
     SectionsRoutingModule,
-    Header
+    Header,
+    Pagination
   ]
 })
 export class SectionsModule { }

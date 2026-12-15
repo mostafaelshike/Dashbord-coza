@@ -1,5 +1,21 @@
 <div class="main-wrapper">
-  <app-navside (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
+  <button
+    type="button"
+    class="mobile-menu-toggle"
+    [attr.aria-expanded]="mobileSidebarOpen"
+    [attr.aria-label]="mobileSidebarOpen ? 'إغلاق القائمة الجانبية' : 'فتح القائمة الجانبية'"
+    (click)="toggleMobileSidebar()">
+    <i class="bi" [class.bi-list]="!mobileSidebarOpen" [class.bi-x-lg]="mobileSidebarOpen"></i>
+  </button>
+  <button
+    type="button"
+    class="mobile-sidebar-backdrop"
+    *ngIf="mobileSidebarOpen"
+    aria-label="إغلاق القائمة الجانبية"
+    (click)="closeMobileSidebar()"></button>
+  <app-navside
+    [mobileOpen]="mobileSidebarOpen"
+    (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
 
   <main class="content-area" 
         [ngClass]="{

@@ -134,7 +134,7 @@ input:checked + .slider:before {
   color: #999999;
   padding: 24px;
 }
-/* الأكواد السابقة الخاصة بك كما هي، وأضف هذا في النهاية: */
+
 
 .inline-action-menu {
   position: absolute;
@@ -229,26 +229,26 @@ input:checked + .slider:before {
  
  
 }
-/* إضافة خط فاصل بين الأعمدة */
+
 th, td {
   padding: 14px 18px;
   text-align: right;
   border-bottom: 1px solid #f0f0f0;
-  border-left: 1px solid #f0f0f0; /* إضافة خط فاصل عمودي بين الأعمدة */
+  border-left: 1px solid #f0f0f0; 
   font-size: 14px;
   color: #333333;
 }
 
-/* إزالة الخط العمودي الأخير حتى لا يظهر خط زائد في أطراف الجدول */
+
 th:first-child, td:first-child {
   border-left: none;
 }
-/* إبقاء خط فاصل لجميع الأعمدة بما فيها الأول والأخير */
+
 th, td {
   padding: 14px 18px;
   text-align: right;
   border-bottom: 1px solid #f0f0f0;
-  border-left: 1px solid #f0f0f0; /* خط فاصل عمودي بين الأعمدة */
+  border-left: 1px solid #f0f0f0; 
   font-size: 14px;
   color: #333333;
 }
@@ -296,7 +296,7 @@ th, td {
 
 
 
-/* اللون والهوفر */
+
 
 th {
   background-color: #f4f4f5;

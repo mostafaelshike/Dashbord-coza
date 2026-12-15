@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { NotificationService } from '../../../../core/services/notifaction';
 
 @Component({
   selector: 'app-add-brand',
@@ -7,10 +8,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrl: './add-brand.css',
 })
 export class AddBrand implements OnInit {
-  // حالة الصفحة: هل هي تعديل (Edit) أم إضافة جديدة (Add)؟
+
   isEditMode: boolean = false;
 
-  // نموذج البيانات المتطابق مع الـ Mongoose Schema
   brandForm = {
     name: '',
     productsCount: 0
@@ -19,16 +19,18 @@ export class AddBrand implements OnInit {
   selectedFile: File | null = null;
   imagePreview: string | null = null;
 
+  constructor(private notifications: NotificationService) {}
+
   ngOnInit(): void {
-    // يمكن لاحقاً جلب ID من الـ Route للتحقق من وضع التعديل
-    // مثال وهمي للتعديل:
-    // const brandId = history.state.id;
-    // if (brandId) { this.isEditMode = true; /* load data */ }
+
+
+
+
   }
 
   saveBrand(): void {
     if (!this.brandForm.name || !this.selectedFile) {
-      alert('يرجى إدخال اسم الماركة واختيار ملف الصورة من جهازك.');
+      this.notifications.show('يرجى إدخال اسم الماركة واختيار ملف الصورة من جهازك.', 'warning');
       return;
     }
 
@@ -38,11 +40,9 @@ export class AddBrand implements OnInit {
     formData.append('image', this.selectedFile);
 
     if (this.isEditMode) {
-      console.log('Updating brand via API (PUT/PATCH):', formData);
-      alert('تم تحديث الماركة بنجاح!');
+      this.notifications.show('تم تحديث الماركة بنجاح!', 'success');
     } else {
-      console.log('Creating new brand via API (POST api/brands):', formData);
-      alert('تم إضافة الماركة الجديدة بنجاح!');
+      this.notifications.show('تم إضافة الماركة الجديدة بنجاح!', 'success');
     }
   }
 

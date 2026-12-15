@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { NotificationService } from '../../../../core/services/notifaction';
 
 @Component({
   selector: 'app-sting',
@@ -7,10 +8,10 @@ import { Component } from '@angular/core';
   styleUrl: './sting.css',
 })
 export class Sting {
-  // التبويب النشط حالياً في صفحة الإعدادات
+  constructor(private notifications: NotificationService) {}
+
   activeTab: string = 'general';
 
-  // نموذج بيانات الإعدادات (قابل للربط مع الـ Backend)
   settingsData = {
     storeName: 'متجر زير للتجارة الإلكترونية',
     storeEmail: 'admin@zeer-store.com',
@@ -28,6 +29,6 @@ export class Sting {
   }
 
   saveSettings(): void {
-    alert('تم حفظ التعديلات بنجاح!');
+    this.notifications.show('تم حفظ التعديلات بنجاح!', 'success');
   }
 }

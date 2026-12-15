@@ -1,14 +1,28 @@
-import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { finalize } from 'rxjs/operators';
-import { LoadingService } from '../services/loading.service';
+import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { timer, throwError, of } from 'rxjs';
+import { concatMap, catchError } from 'rxjs/operators';
 
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
-  const loadingService = inject(LoadingService);
-
-  loadingService.show();
+  const startTime = Date.now();
 
   return next(req).pipe(
-    finalize(() => loadingService.hide())
+    concatMap((event) => {
+      if (event instanceof HttpResponse) {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, 1000 - elapsed);
+        if (remaining > 0) {
+          return timer(remaining).pipe(concatMap(() => of(event)));
+        }
+      }
+      return of(event);
+    }),
+    catchError((err) => {
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, 1000 - elapsed);
+      if (remaining > 0) {
+        return timer(remaining).pipe(concatMap(() => throwError(() => err)));
+      }
+      return throwError(() => err);
+    })
   );
 };

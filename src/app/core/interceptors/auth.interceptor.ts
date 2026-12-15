@@ -33,7 +33,7 @@ export const authInterceptor: HttpInterceptorFn = (
       notificationService.show('تمت العملية بنجاح', 'success');
     }),
     catchError((error: HttpErrorResponse) => {
-      if ([401, 403].includes(error.status) && !isAuthRequest) {
+      if (error.status === 401 && !isAuthRequest) {
         authService.logout();
       }
       if (!req.context.get(BYPASS_NOTIFICATION)) {

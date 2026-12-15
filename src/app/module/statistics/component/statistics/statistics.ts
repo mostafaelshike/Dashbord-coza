@@ -32,7 +32,7 @@ export type ChartOptions = {
 
 @Component({
   selector: 'app-statistics',
-  standalone: false, // استناداً لملف الـ Module الخاص بك
+  standalone: false,
   templateUrl: './statistics.html',
   styleUrl: './statistics.css',
 })
@@ -42,7 +42,7 @@ export class Statistics {
   public categoriesPerformanceOptions: Partial<ChartOptions>;
 
   constructor() {
-    // 1. مخطط تحليلات المبيعات الشهرية
+
     this.salesAnalyticsOptions = {
       series: [
         {
@@ -70,7 +70,6 @@ export class Statistics {
       grid: { borderColor: "#f1f5f9", strokeDashArray: 4 }
     };
 
-    // 2. مخطط تفاعلي لتوزيع الأرباح
     this.categoriesPerformanceOptions = {
       series: [45, 30, 25],
       chart: {
