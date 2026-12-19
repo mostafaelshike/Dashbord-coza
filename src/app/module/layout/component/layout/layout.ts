@@ -24,6 +24,9 @@ export class Layout implements OnInit, OnDestroy {
     this.sidebarToggle.setVisible(
       window.innerWidth <= 767 ? false : (window.innerWidth <= 1024 ? false : !this.desktopHidden)
     );
+    if (window.innerWidth > 767 && window.innerWidth <= 1024) {
+      this.desktopHidden = true;
+    }
     this.toggleSubscription = this.sidebarToggle.toggle$.subscribe(() => {
       this.toggleSidebarFromHeader();
     });
@@ -46,7 +49,16 @@ export class Layout implements OnInit, OnDestroy {
     }
 
     if (window.innerWidth <= 1024) {
-      this.sideNav?.toggleSidebar();
+      if (this.desktopHidden) {
+        this.desktopHidden = false;
+        this.isSideNavOpen = true;
+        this.sideNav?.showDesktopSidebar();
+        this.sidebarToggle.setVisible(true);
+      } else {
+        this.desktopHidden = true;
+        this.isSideNavOpen = false;
+        this.sidebarToggle.setVisible(false);
+      }
       return;
     }
 
@@ -68,6 +80,7 @@ export class Layout implements OnInit, OnDestroy {
       this.mobileSidebarOpen = false;
       this.sidebarToggle.setVisible(false);
     } else if (window.innerWidth <= 1024) {
+      this.desktopHidden = !isOpen;
       this.sidebarToggle.setVisible(isOpen);
     } else {
       this.sidebarToggle.setVisible(!this.desktopHidden);
@@ -89,7 +102,8 @@ export class Layout implements OnInit, OnDestroy {
     if (window.innerWidth > 767) {
       this.mobileSidebarOpen = false;
       if (window.innerWidth <= 1024) {
-        this.sidebarToggle.setVisible(!this.sideNav?.isCollapsed);
+        this.desktopHidden = true;
+        this.sidebarToggle.setVisible(false);
       } else {
         this.sidebarToggle.setVisible(!this.desktopHidden);
       }
