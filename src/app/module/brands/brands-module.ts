@@ -7,6 +7,7 @@ import { Brand } from './component/brand/brand';
 import { Header } from '../../shared/header/header';
 import { AddBrand } from './component/add-brand/add-brand';
 import { Pagination } from '../../shared/pagination/pagination';
+import { TableTextTooltipDirective } from '../../shared/table-text-tooltip.directive';
 
 @NgModule({
   declarations: [
@@ -18,7 +19,8 @@ import { Pagination } from '../../shared/pagination/pagination';
     FormsModule,
     BrandsRoutingModule,
     Header,
-    Pagination
+    Pagination,
+    TableTextTooltipDirective
   ]
 })
 export class BrandsModule { }

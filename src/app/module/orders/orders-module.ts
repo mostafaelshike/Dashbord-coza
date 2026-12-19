@@ -5,6 +5,7 @@ import { Header } from '../../shared/header/header';
 import { OrdersRoutingModule } from './orders-routing-module';
 import { Orders } from './component/orders/orders';
 import { Pagination } from '../../shared/pagination/pagination';
+import { TableTextTooltipDirective } from '../../shared/table-text-tooltip.directive';
 
 
 @NgModule({
@@ -16,7 +17,8 @@ import { Pagination } from '../../shared/pagination/pagination';
     FormsModule,
     OrdersRoutingModule,
     Header,
-    Pagination
+    Pagination,
+    TableTextTooltipDirective
   ]
 })
 export class OrdersModule { }

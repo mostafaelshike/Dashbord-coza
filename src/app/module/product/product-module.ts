@@ -6,6 +6,7 @@ import { ProductRoutingModule } from './product-routing-module';
 import { Product } from './component/product/product';
 import { AddProduct } from './component/add-product/add-product';
 import { Pagination } from '../../shared/pagination/pagination';
+import { TableTextTooltipDirective } from '../../shared/table-text-tooltip.directive';
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import { Pagination } from '../../shared/pagination/pagination';
     FormsModule,
     ProductRoutingModule,
     Header,
-    Pagination
+    Pagination,
+    TableTextTooltipDirective
   ]
 })
 export class ProductModule { }

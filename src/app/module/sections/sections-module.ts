@@ -7,6 +7,7 @@ import { Sections } from './component/sections/sections';
 import { Header } from '../../shared/header/header';
 import { AddSections } from './component/add-sections/add-sections';
 import { Pagination } from '../../shared/pagination/pagination';
+import { TableTextTooltipDirective } from '../../shared/table-text-tooltip.directive';
 
 @NgModule({
   declarations: [
@@ -18,7 +19,8 @@ import { Pagination } from '../../shared/pagination/pagination';
     FormsModule,
     SectionsRoutingModule,
     Header,
-    Pagination
+    Pagination,
+    TableTextTooltipDirective
   ]
 })
 export class SectionsModule { }
