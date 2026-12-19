@@ -15,6 +15,10 @@ export class Header {
 
   constructor(private location: Location) {}
 
+  toggleSidebar(): void {
+    window.dispatchEvent(new CustomEvent('dashboard-sidebar-toggle'));
+  }
+
   goBack(): void {
     this.location.back();
   }

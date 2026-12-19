@@ -1,6 +1,9 @@
 <header class="header-container" dir="rtl">
   
   <div class="header-right-side">
+    <button type="button" class="sidebar-toggle-btn" (click)="toggleSidebar()" aria-label="فتح أو إغلاق القائمة الجانبية" title="القائمة الجانبية">
+      <i class="bi bi-list"></i>
+    </button>
     <button *ngIf="showBackBtn" class="back-arrow-btn" (click)="goBack()" title="رجوع">
       <i class="bi bi-arrow-right"></i>
     </button>

@@ -1,4 +1,5 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
+import { Navside } from '../../../navside/component/navside/navside';
 
 @Component({
   selector: 'app-layout',
@@ -10,6 +11,22 @@ export class Layout {
   isSideNavOpen: boolean = true;
   isLogoutDialogOpen: boolean = false;
   mobileSidebarOpen = false;
+
+  @ViewChild('sideNav') sideNav?: Navside;
+
+  get headerRight(): string {
+    return this.isSideNavOpen ? '240px' : '80px';
+  }
+
+  @HostListener('window:dashboard-sidebar-toggle')
+  toggleSidebarFromHeader(): void {
+    if (window.innerWidth <= 767) {
+      this.toggleMobileSidebar();
+      return;
+    }
+
+    this.sideNav?.toggleSidebar();
+  }
 
   onToggleSideNav(isOpen: boolean): void {
     this.isSideNavOpen = isOpen;
