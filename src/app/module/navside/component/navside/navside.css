@@ -74,6 +74,10 @@
     z-index: 1001;
   }
 
+  :host:has(.sidebar-container.desktop-hidden) {
+    width: 240px;
+  }
+
   .sidebar-container {
     width: 240px;
     transform: translateX(100%);

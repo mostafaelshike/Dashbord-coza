@@ -49,6 +49,8 @@ export class Layout implements OnInit, OnDestroy {
 
   toggleSidebarFromHeader(): void {
     if (window.innerWidth <= 767) {
+      this.desktopHidden = false;
+      this.sideNav!.desktopHidden = false;
       this.toggleMobileSidebar();
       return;
     }
@@ -80,11 +82,16 @@ export class Layout implements OnInit, OnDestroy {
   }
 
   onToggleSideNav(isOpen: boolean): void {
-    this.isSideNavOpen = isOpen;
     if (window.innerWidth <= 767) {
-      this.mobileSidebarOpen = false;
-      this.sidebarToggle.setVisible(false);
-    } else if (window.innerWidth <= 1024) {
+      if (!isOpen) {
+        this.mobileSidebarOpen = false;
+        this.sidebarToggle.setVisible(false);
+      }
+      return;
+    }
+
+    this.isSideNavOpen = isOpen;
+    if (window.innerWidth <= 1024) {
       this.desktopHidden = !isOpen;
       this.sidebarToggle.setVisible(isOpen);
     } else {
@@ -94,6 +101,7 @@ export class Layout implements OnInit, OnDestroy {
 
   toggleMobileSidebar(): void {
     if (!this.mobileSidebarOpen) {
+      this.desktopHidden = false;
       this.mobileSidebarOpen = true;
       this.sidebarToggle.setVisible(true);
       return;
@@ -118,6 +126,7 @@ export class Layout implements OnInit, OnDestroy {
         this.sidebarToggle.setVisible(!this.desktopHidden);
       }
     } else {
+      this.desktopHidden = false;
       this.sidebarToggle.setVisible(this.mobileSidebarOpen);
     }
   }

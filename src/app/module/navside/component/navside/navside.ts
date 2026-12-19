@@ -65,7 +65,7 @@ export class Navside implements OnInit {
 
   closeMobileSidebar(): void {
     if (window.innerWidth <= 767) {
-      this.onToggleSideNav.emit(!this.isCollapsed);
+      this.onToggleSideNav.emit(false);
     }
   }
 
