@@ -20,8 +20,22 @@
   width: 78px;
 }
 
+.sidebar-container.desktop-hidden {
+  transform: translateX(110%);
+  box-shadow: none;
+  pointer-events: none;
+}
 
+:host:has(.sidebar-container.desktop-hidden) {
+  width: 0;
+  overflow: visible;
+}
 
+@media (max-width: 767px) {
+  .sidebar-container.desktop-hidden {
+    transform: translateX(100%);
+  }
+}
 
 .sidebar-container {
   width: 240px;

@@ -23,6 +23,10 @@
   margin-right: 80px;
 }
 
+.content-area.desktop-hidden {
+  margin-right: 0 !important;
+}
+
 .mobile-menu-toggle,
 .mobile-sidebar-backdrop {
   display: none;
@@ -31,6 +35,9 @@
 @media (max-width: 1120px) {
   .content-collapsed {
     margin-right: 80px !important;
+  }
+  .content-area.desktop-hidden {
+    margin-right: 0 !important;
   }
   .content-expanded{
 

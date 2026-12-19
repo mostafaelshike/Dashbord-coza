@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Location } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { SidebarToggleService } from '../sidebar-toggle.service';
 
 @Component({
@@ -10,11 +11,23 @@ import { SidebarToggleService } from '../sidebar-toggle.service';
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
-export class Header {
+export class Header implements OnInit, OnDestroy {
   @Input() pageTitle: string = '';
   @Input() showBackBtn: boolean = false;
+  sidebarHidden = false;
+  private sidebarSubscription?: Subscription;
 
   constructor(private location: Location, private sidebarToggle: SidebarToggleService) {}
+
+  ngOnInit(): void {
+    this.sidebarSubscription = this.sidebarToggle.visible$.subscribe(visible => {
+      this.sidebarHidden = !visible;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sidebarSubscription?.unsubscribe();
+  }
 
   toggleSidebar(): void {
     this.sidebarToggle.toggle();

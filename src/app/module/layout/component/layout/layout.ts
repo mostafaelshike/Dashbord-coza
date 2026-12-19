@@ -13,6 +13,7 @@ export class Layout implements OnInit, OnDestroy {
   isSideNavOpen: boolean = true;
   isLogoutDialogOpen: boolean = false;
   mobileSidebarOpen = false;
+  desktopHidden = false;
   private toggleSubscription?: Subscription;
 
   @ViewChild('sideNav') sideNav?: Navside;
@@ -20,6 +21,7 @@ export class Layout implements OnInit, OnDestroy {
   constructor(private sidebarToggle: SidebarToggleService) {}
 
   ngOnInit(): void {
+    this.sidebarToggle.setVisible(window.innerWidth > 767);
     this.toggleSubscription = this.sidebarToggle.toggle$.subscribe(() => {
       this.toggleSidebarFromHeader();
     });
@@ -30,6 +32,8 @@ export class Layout implements OnInit, OnDestroy {
   }
 
   get headerRight(): string {
+    if (window.innerWidth <= 767) return '0';
+    if (this.desktopHidden) return '0';
     return this.isSideNavOpen ? '240px' : '80px';
   }
 
@@ -39,28 +43,43 @@ export class Layout implements OnInit, OnDestroy {
       return;
     }
 
-    this.sideNav?.toggleSidebar();
+    if (this.desktopHidden) {
+      this.desktopHidden = false;
+      this.isSideNavOpen = true;
+      this.sideNav?.showDesktopSidebar();
+      this.sidebarToggle.setVisible(true);
+    } else {
+      this.desktopHidden = true;
+      this.isSideNavOpen = false;
+      this.sidebarToggle.setVisible(false);
+    }
   }
 
   onToggleSideNav(isOpen: boolean): void {
     this.isSideNavOpen = isOpen;
     if (window.innerWidth <= 767) {
       this.mobileSidebarOpen = false;
+      this.sidebarToggle.setVisible(false);
     }
   }
 
   toggleMobileSidebar(): void {
     this.mobileSidebarOpen = !this.mobileSidebarOpen;
+    this.sidebarToggle.setVisible(this.mobileSidebarOpen);
   }
 
   closeMobileSidebar(): void {
     this.mobileSidebarOpen = false;
+    this.sidebarToggle.setVisible(false);
   }
 
   @HostListener('window:resize')
   onResize(): void {
     if (window.innerWidth > 767) {
       this.mobileSidebarOpen = false;
+      this.sidebarToggle.setVisible(!this.desktopHidden);
+    } else {
+      this.sidebarToggle.setVisible(this.mobileSidebarOpen);
     }
   }
 

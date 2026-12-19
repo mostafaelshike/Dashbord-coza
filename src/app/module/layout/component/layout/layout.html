@@ -8,13 +8,15 @@
   <app-navside
     #sideNav
     [mobileOpen]="mobileSidebarOpen"
+    [desktopHidden]="desktopHidden"
     (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
 
   <main class="content-area"
         [style.--header-right]="headerRight"
         [ngClass]="{
           'content-expanded': !isSideNavOpen, 
-          'content-collapsed': isSideNavOpen
+          'content-collapsed': isSideNavOpen,
+          'desktop-hidden': desktopHidden
         }">
     <router-outlet></router-outlet>
   </main>

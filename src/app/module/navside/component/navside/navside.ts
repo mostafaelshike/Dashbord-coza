@@ -22,6 +22,7 @@ export class Navside implements OnInit {
   isCollapsed = false;
 
   @Input() mobileOpen = false;
+  @Input() desktopHidden = false;
 
   navbarData: NavItem[] = NAVBAR_DATA;
 
@@ -77,6 +78,13 @@ export class Navside implements OnInit {
       });
     }
 
+    this.emitNavState();
+  }
+
+  showDesktopSidebar(): void {
+    this.desktopHidden = false;
+    this.isCollapsed = false;
+    this.navbarData.forEach(item => item.isOpen = false);
     this.emitNavState();
   }
 
