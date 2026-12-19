@@ -88,8 +88,13 @@ export class Layout implements OnInit, OnDestroy {
   }
 
   toggleMobileSidebar(): void {
-    this.mobileSidebarOpen = !this.mobileSidebarOpen;
-    this.sidebarToggle.setVisible(this.mobileSidebarOpen);
+    if (!this.mobileSidebarOpen) {
+      this.mobileSidebarOpen = true;
+      this.sidebarToggle.setVisible(true);
+      return;
+    }
+
+    this.closeMobileSidebar();
   }
 
   closeMobileSidebar(): void {

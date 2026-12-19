@@ -32,6 +32,14 @@
 }
 
 @media (max-width: 767px) {
+  :host {
+    width: 240px;
+  }
+
+  :host:has(.sidebar-container.mobile-open) {
+    width: 240px;
+  }
+
   .sidebar-container.desktop-hidden {
     transform: translateX(100%);
   }
