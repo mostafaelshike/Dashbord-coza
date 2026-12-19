@@ -47,6 +47,10 @@ export class Layout implements OnInit, OnDestroy {
     return this.isSideNavOpen ? '240px' : '80px';
   }
 
+  get isMobile(): boolean {
+    return window.innerWidth <= 767;
+  }
+
   toggleSidebarFromHeader(): void {
     if (window.innerWidth <= 767) {
       this.desktopHidden = false;

@@ -72,6 +72,8 @@
   :host {
     width: 240px;
     z-index: 1001;
+    right: 0;
+    left: auto;
   }
 
   :host:has(.sidebar-container.desktop-hidden) {
@@ -80,6 +82,8 @@
 
   .sidebar-container {
     width: 240px;
+    right: 0;
+    left: auto;
     transform: translateX(100%);
     transition:
       transform 0.3s ease,

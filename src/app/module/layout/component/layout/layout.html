@@ -8,7 +8,7 @@
   <app-navside
     #sideNav
     [mobileOpen]="mobileSidebarOpen"
-    [desktopHidden]="desktopHidden"
+    [desktopHidden]="!isMobile && desktopHidden"
     (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
 
   <main class="content-area"
