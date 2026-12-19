@@ -30,7 +30,7 @@ export class Header implements OnInit, OnDestroy {
   }
 
   toggleSidebar(): void {
-    this.sidebarToggle.toggle();
+    window.dispatchEvent(new CustomEvent('dashboard-sidebar-toggle'));
   }
 
   goBack(): void {

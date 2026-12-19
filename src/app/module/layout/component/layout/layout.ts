@@ -36,6 +36,11 @@ export class Layout implements OnInit, OnDestroy {
     this.toggleSubscription?.unsubscribe();
   }
 
+  @HostListener('window:dashboard-sidebar-toggle')
+  toggleSidebarFromWindowEvent(): void {
+    this.toggleSidebarFromHeader();
+  }
+
   get headerRight(): string {
     if (window.innerWidth <= 767) return '0';
     if (this.desktopHidden) return '0';
