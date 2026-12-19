@@ -15,6 +15,7 @@ export class Layout implements OnInit, OnDestroy {
   mobileSidebarOpen = false;
   desktopHidden = false;
   private toggleSubscription?: Subscription;
+  private readonly sidebarWindowToggleHandler = () => this.toggleSidebarFromHeader();
 
   @ViewChild('sideNav') sideNav?: Navside;
 
@@ -30,15 +31,12 @@ export class Layout implements OnInit, OnDestroy {
     this.toggleSubscription = this.sidebarToggle.toggle$.subscribe(() => {
       this.toggleSidebarFromHeader();
     });
+    window.addEventListener('dashboard-sidebar-toggle', this.sidebarWindowToggleHandler);
   }
 
   ngOnDestroy(): void {
     this.toggleSubscription?.unsubscribe();
-  }
-
-  @HostListener('window:dashboard-sidebar-toggle')
-  toggleSidebarFromWindowEvent(): void {
-    this.toggleSidebarFromHeader();
+    window.removeEventListener('dashboard-sidebar-toggle', this.sidebarWindowToggleHandler);
   }
 
   get headerRight(): string {
@@ -54,8 +52,11 @@ export class Layout implements OnInit, OnDestroy {
   toggleSidebarFromHeader(): void {
     if (window.innerWidth <= 767) {
       this.desktopHidden = false;
-      this.sideNav!.desktopHidden = false;
-      this.toggleMobileSidebar();
+      if (this.sideNav) {
+        this.sideNav.desktopHidden = false;
+      }
+      this.mobileSidebarOpen = true;
+      this.sidebarToggle.setVisible(true);
       return;
     }
 
