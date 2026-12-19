@@ -21,7 +21,9 @@ export class Layout implements OnInit, OnDestroy {
   constructor(private sidebarToggle: SidebarToggleService) {}
 
   ngOnInit(): void {
-    this.sidebarToggle.setVisible(window.innerWidth > 767);
+    this.sidebarToggle.setVisible(
+      window.innerWidth <= 767 ? false : (window.innerWidth <= 1024 ? false : !this.desktopHidden)
+    );
     this.toggleSubscription = this.sidebarToggle.toggle$.subscribe(() => {
       this.toggleSidebarFromHeader();
     });
@@ -43,6 +45,11 @@ export class Layout implements OnInit, OnDestroy {
       return;
     }
 
+    if (window.innerWidth <= 1024) {
+      this.sideNav?.toggleSidebar();
+      return;
+    }
+
     if (this.desktopHidden) {
       this.desktopHidden = false;
       this.isSideNavOpen = true;
@@ -60,6 +67,10 @@ export class Layout implements OnInit, OnDestroy {
     if (window.innerWidth <= 767) {
       this.mobileSidebarOpen = false;
       this.sidebarToggle.setVisible(false);
+    } else if (window.innerWidth <= 1024) {
+      this.sidebarToggle.setVisible(isOpen);
+    } else {
+      this.sidebarToggle.setVisible(!this.desktopHidden);
     }
   }
 
@@ -77,7 +88,11 @@ export class Layout implements OnInit, OnDestroy {
   onResize(): void {
     if (window.innerWidth > 767) {
       this.mobileSidebarOpen = false;
-      this.sidebarToggle.setVisible(!this.desktopHidden);
+      if (window.innerWidth <= 1024) {
+        this.sidebarToggle.setVisible(!this.sideNav?.isCollapsed);
+      } else {
+        this.sidebarToggle.setVisible(!this.desktopHidden);
+      }
     } else {
       this.sidebarToggle.setVisible(this.mobileSidebarOpen);
     }
