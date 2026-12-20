@@ -16,7 +16,6 @@ export class Orders implements OnInit {
   ordersList: any[] = [];
   currentPage = 1;
   pageSize = 10;
-  selectedOrder: any | null = null;
   searchTerm = '';
   updatingOrderId: string | null = null;
   isLoading = true;
@@ -39,16 +38,6 @@ export class Orders implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
-  }
-
-  openDetails(order: any): void {
-    this.selectedOrder = order;
-    document.body.style.overflow = 'hidden';
-  }
-
-  closeDetails(): void {
-    this.selectedOrder = null;
-    document.body.style.removeProperty('overflow');
   }
 
   get totalOrders(): number {

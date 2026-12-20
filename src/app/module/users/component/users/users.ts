@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, signal } from '@angular/core';
 import { UsersApi } from '../../../../core/services/catalog-api';
 
 @Component({
@@ -10,7 +10,6 @@ import { UsersApi } from '../../../../core/services/catalog-api';
 export class Users implements OnInit {
   isLoading = signal(false);
   hasError = signal(false);
-  isDeleteModalOpen = false;
   saving = false;
 
   searchTerm = signal('');
@@ -115,31 +114,9 @@ export class Users implements OnInit {
   }
 
   openDeleteModal(user: any): void {
+    if (!window.confirm(`هل أنت متأكد من حذف حساب المستخدم ${user.name}؟`)) return;
     this.userToDelete = user;
-    this.isDeleteModalOpen = true;
-    this.lockPageScroll();
-  }
-
-  closeDeleteModal(): void {
-    this.isDeleteModalOpen = false;
-    this.userToDelete = null;
-    this.restorePageScroll();
-  }
-
-  private lockPageScroll(): void {
-    document.body.style.overflow = 'hidden';
-  }
-
-  private restorePageScroll(): void {
-    if (this.isDeleteModalOpen) return;
-    document.body.style.removeProperty('overflow');
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isDeleteModalOpen) {
-      this.closeDeleteModal();
-    }
+    this.confirmDelete();
   }
 
   confirmDelete(): void {
@@ -157,7 +134,7 @@ export class Users implements OnInit {
           Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize))
         );
         this.saving = false;
-        this.closeDeleteModal();
+        this.userToDelete = null;
         this.cdr.markForCheck();
       },
       error: () => {

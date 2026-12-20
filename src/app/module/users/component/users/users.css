@@ -104,7 +104,4 @@
 }
 
 @media (max-width: 540px) {
-  .user-delete-modal {
-    width: calc(100% - 20px);
-  }
 }

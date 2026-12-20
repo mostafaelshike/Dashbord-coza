@@ -239,47 +239,4 @@
       }
     }
   </div>
-
-  <!-- Delete Modal -->
-  @if (isDeleteModalOpen) {
-    <div class="ds-modal-backdrop user-modal-backdrop" (click)="closeDeleteModal()" role="presentation">
-      <div class="ds-modal ds-modal--sm user-delete-modal" (click)="$event.stopPropagation()" dir="rtl" role="alertdialog" aria-modal="true">
-        <div class="ds-modal-header">
-          <div class="ds-modal-title-wrap">
-            <span class="ds-modal-eyebrow">إجراء نهائي</span>
-            <h3>تأكيد الحذف</h3>
-          </div>
-          <button type="button" class="ds-modal-close" (click)="closeDeleteModal()" aria-label="إغلاق">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="ds-modal-body ds-confirm-body">
-          <div class="ds-confirm-icon ds-confirm-icon--danger">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-          </div>
-          <p class="ds-confirm-text">
-            هل أنت متأكد من حذف حساب المستخدم
-          </p>
-          <div class="ds-confirm-highlight">{{ userToDelete?.name }}</div>
-          <p class="ds-confirm-text" style="font-size: 12px;">لا يمكن التراجع عن هذا الإجراء.</p>
-        </div>
-        <div class="ds-modal-footer">
-          <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDeleteModal()">إلغاء</button>
-          <button
-            type="button"
-            class="ds-btn ds-btn-danger"
-            (click)="confirmDelete()"
-            [disabled]="saving"
-          >
-            @if (saving) {
-              <span class="ds-btn-spinner"></span>
-            } @else {
-              <i class="bi bi-trash"></i>
-            }
-            <span>حذف الحساب</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  }
 </div>
