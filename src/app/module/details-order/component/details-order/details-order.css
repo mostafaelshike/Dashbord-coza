@@ -149,6 +149,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .item-row {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { OrderApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
@@ -9,7 +9,7 @@ import { environment } from '../../../../../environement/environement';
   templateUrl: './orders.html',
   styleUrl: './orders.css',
 })
-export class Orders implements OnInit {
+export class Orders implements OnInit, OnDestroy {
   activeTab = 'all';
   paymentFilter = 'all';
   sortBy: 'newest' | 'oldest' | 'highest' = 'newest';
@@ -39,6 +39,10 @@ export class Orders implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
+  }
+
+  ngOnDestroy(): void {
+    this.restorePageScroll();
   }
 
   get totalOrders(): number {
@@ -93,7 +97,10 @@ export class Orders implements OnInit {
             '';
       const product = this.findCatalogProduct(productId, populatedProduct, productLookup);
       const productName =
-        this.findDeepText([product, item], ['title', 'productTitle', 'productName', 'name']) || '—';
+        this.findDeepText(
+          [product, item, populatedProduct],
+          ['title', 'name', 'productTitle', 'productName', 'nameAr', 'name_en', 'label']
+        ) || '—';
       const productImages = this.findDeepImages([product, item]);
       return {
         ...item,
@@ -230,10 +237,16 @@ export class Orders implements OnInit {
 
   openDetails(order: any): void {
     this.selectedOrder = order;
+    document.body.style.overflow = 'hidden';
   }
 
   closeDetails(): void {
     this.selectedOrder = null;
+    this.restorePageScroll();
+  }
+
+  private restorePageScroll(): void {
+    document.body.style.removeProperty('overflow');
   }
 
   @HostListener('document:keydown.escape')

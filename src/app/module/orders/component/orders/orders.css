@@ -240,10 +240,13 @@
 .order-details-backdrop {
   align-items: center !important;
   justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .order-details-backdrop .ds-modal {
   margin: auto;
+  max-height: calc(100vh - 40px);
 }
 
 .order-modal-date {
@@ -255,6 +258,9 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .order-detail-section {
