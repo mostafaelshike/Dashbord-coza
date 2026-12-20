@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
-import { OrderApi } from '../../../../core/services/catalog-api';
+import { OrderApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
 
@@ -32,6 +32,7 @@ export class Orders implements OnInit {
 
   constructor(
     private ordersApi: OrderApi,
+    private productApi: ProductApi,
     private notification: NotificationService,
     private changeDetector: ChangeDetectorRef
   ) {}
@@ -50,10 +51,19 @@ export class Orders implements OnInit {
 
     this.ordersApi.listAll().subscribe({
       next: (orders) => {
-        this.ordersList = orders.map((order: any) => this.mapOrder(order));
-        this.currentPage = 1;
-        this.isLoading = false;
-        this.changeDetector.detectChanges();
+        this.productApi.listAll().subscribe({
+          next: (products) => {
+            const productLookup = new Map<string, any>(
+              products.map((product: any) => [String(product._id ?? product.id), product])
+            );
+            this.ordersList = orders.map((order: any) => this.mapOrder(order, productLookup));
+            this.finishOrdersLoad();
+          },
+          error: () => {
+            this.ordersList = orders.map((order: any) => this.mapOrder(order));
+            this.finishOrdersLoad();
+          },
+        });
       },
       error: () => {
         this.hasError = true;
@@ -63,10 +73,25 @@ export class Orders implements OnInit {
     });
   }
 
-  private mapOrder(order: any): any {
+  private finishOrdersLoad(): void {
+    this.currentPage = 1;
+    this.isLoading = false;
+    this.changeDetector.detectChanges();
+  }
+
+  private mapOrder(order: any, productLookup?: Map<string, any>): any {
     const address = order.shippingAddress ?? {};
     const items = (order.orderItems ?? order.items ?? order.cartItems ?? []).map((item: any) => {
-      const product = item.product && typeof item.product === 'object' ? item.product : {};
+      const productId =
+        typeof item.product === 'string'
+          ? item.product
+          : item.productId ??
+            item.product?.id ??
+            item.product?._id ??
+            item.productID ??
+            '';
+      const populatedProduct = item.product && typeof item.product === 'object' ? item.product : {};
+      const product = productLookup?.get(String(productId)) ?? populatedProduct;
       const productName =
         product.title ??
         product.name ??

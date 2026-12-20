@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { OrderApi } from '../../../../core/services/catalog-api';
+import { OrderApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
 
@@ -33,6 +33,7 @@ export class DetailsOrder implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private orderApi: OrderApi,
+    private productApi: ProductApi,
     private notifications: NotificationService
   ) {}
 
@@ -65,8 +66,19 @@ export class DetailsOrder implements OnInit, OnDestroy {
           this.isLoading.set(false);
           return;
         }
-        this.order.set(this.mapOrder(raw));
-        this.isLoading.set(false);
+        this.productApi.listAll().subscribe({
+          next: (products) => {
+            const productLookup = new Map<string, any>(
+              products.map((product: any) => [String(product._id ?? product.id), product])
+            );
+            this.order.set(this.mapOrder(raw, productLookup));
+            this.isLoading.set(false);
+          },
+          error: () => {
+            this.order.set(this.mapOrder(raw));
+            this.isLoading.set(false);
+          },
+        });
       },
       error: () => {
         this.hasError.set(true);
@@ -75,10 +87,19 @@ export class DetailsOrder implements OnInit, OnDestroy {
     });
   }
 
-  private mapOrder(raw: any): any {
+  private mapOrder(raw: any, productLookup?: Map<string, any>): any {
     const address = raw.shippingAddress ?? {};
     const items = (raw.orderItems ?? raw.items ?? raw.cartItems ?? []).map((item: any) => {
-      const product = item.product && typeof item.product === 'object' ? item.product : {};
+      const productId =
+        typeof item.product === 'string'
+          ? item.product
+          : item.productId ??
+            item.product?.id ??
+            item.product?._id ??
+            item.productID ??
+            '';
+      const populatedProduct = item.product && typeof item.product === 'object' ? item.product : {};
+      const product = productLookup?.get(String(productId)) ?? populatedProduct;
       const productName =
         product.title ??
         product.name ??

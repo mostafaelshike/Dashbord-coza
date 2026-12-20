@@ -58,6 +58,7 @@ export class BrandApi {
 @Injectable({ providedIn: 'root' })
 export class ProductApi {
   constructor(private api: ApiService) {}
+  getById(id: string) { return this.api.get<any>(`api/products/${id}`); }
   list(params?: { search?: string; category?: string; brand?: string; sort?: string; page?: number; limit?: number }) {
     const queryParts: string[] = [];
     if (params?.search?.trim()) queryParts.push(`search=${encodeURIComponent(params.search.trim())}`);
