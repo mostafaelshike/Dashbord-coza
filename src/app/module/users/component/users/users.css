@@ -105,3 +105,137 @@
 
 @media (max-width: 540px) {
 }
+
+.user-details-modal {
+  height: min(680px, calc(100vh - 40px));
+  max-height: calc(100vh - 40px);
+}
+
+.user-details-modal .ds-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.user-details-grid {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.user-details-profile,
+.user-details-section {
+  border: 1px solid var(--border-subtle, #f1f5f9);
+  border-radius: 14px;
+  background: var(--bg-subtle, #f8fafc);
+  padding: 16px;
+}
+
+.user-details-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.user-details-profile h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-primary, #0f172a);
+  overflow-wrap: anywhere;
+}
+
+.user-details-section h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-primary, #0f172a);
+}
+
+.user-details-section h3 i {
+  color: var(--brand-primary, #e9a834);
+  margin-inline-end: 6px;
+}
+
+.user-details-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.user-details-meta > div,
+.user-address-card {
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle, #f1f5f9);
+  border-radius: 9px;
+  background: var(--bg-surface, #ffffff);
+}
+
+.user-details-meta span,
+.user-details-meta strong,
+.user-address-card strong,
+.user-address-card span,
+.user-address-card small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.user-details-meta span {
+  font-size: 10.5px;
+  color: var(--text-muted, #64748b);
+}
+
+.user-details-meta strong {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-primary, #0f172a);
+}
+
+.user-details-addresses {
+  grid-column: 1 / -1;
+}
+
+.user-addresses-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.user-address-card strong {
+  font-size: 12px;
+  color: var(--text-primary, #0f172a);
+}
+
+.user-address-card span,
+.user-address-card small {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--text-muted, #64748b);
+}
+
+.user-details-empty {
+  margin: 0;
+  color: var(--text-muted, #64748b);
+  font-size: 12.5px;
+}
+
+@media (max-width: 767px) {
+  .user-details-modal {
+    width: 100%;
+    height: 92vh;
+  }
+
+  .user-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-details-addresses {
+    grid-column: auto;
+  }
+
+  .user-details-meta,
+  .user-addresses-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -32,6 +32,7 @@ export class App implements OnDestroy {
       this.confirmDialog.open$.subscribe((request) => {
         this.isDialogOpen = true;
         this.dialogState.set(request);
+        document.body.style.overflow = 'hidden';
       })
     );
   }
@@ -87,6 +88,7 @@ export class App implements OnDestroy {
   confirmDialogAction(confirmed: boolean): void {
     this.isDialogOpen = false;
     this.dialogState.set(null);
+    document.body.style.removeProperty('overflow');
     this.confirmDialog.confirm(confirmed);
   }
 

@@ -1043,7 +1043,7 @@ a {
   animation: dsModalIn 240ms var(--ease-out) both;
 }
 
-.ds-modal--sm { width: min(430px, 100%); }
+.ds-modal--sm { width: min(390px, 100%); }
 .ds-modal--lg { width: min(720px, 100%); }
 
 .ds-modal-header {
@@ -1114,7 +1114,7 @@ a {
 .details-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-modal);
+  z-index: var(--z-dialog);
   align-items: center;
   justify-content: center;
   padding: 20px;

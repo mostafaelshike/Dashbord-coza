@@ -166,7 +166,7 @@ export class Header implements OnInit, OnDestroy {
       message: 'هل أنت متأكد من رغبتك في تسجيل الخروج من لوحة التحكم؟',
       confirmText: 'تسجيل الخروج',
       cancelText: 'إلغاء',
-      variant: 'danger',
+      variant: 'primary',
       icon: 'bi-box-arrow-right',
     });
 

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { OrderApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
@@ -10,6 +10,7 @@ import { environment } from '../../../../../environement/environement';
   styleUrl: './orders.css',
 })
 export class Orders implements OnInit {
+  selectedOrder: any = null;
   activeTab = 'all';
   paymentFilter = 'all';
   sortBy: 'newest' | 'oldest' | 'highest' = 'newest';
@@ -307,6 +308,21 @@ export class Orders implements OnInit {
       default:
         return 'ds-badge--warning';
     }
+  }
+
+  openDetailsModal(order: any): void {
+    this.selectedOrder = order;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeDetailsModal(): void {
+    this.selectedOrder = null;
+    document.body.style.removeProperty('overflow');
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedOrder) this.closeDetailsModal();
   }
 
   updateStatus(order: any, status: string): void {

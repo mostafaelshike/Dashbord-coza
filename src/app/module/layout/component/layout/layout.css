@@ -2,6 +2,7 @@
   display: flex;
   direction: rtl;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   background: var(--bg-canvas, #f8fafc);
 }

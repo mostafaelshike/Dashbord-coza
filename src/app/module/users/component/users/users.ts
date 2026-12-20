@@ -1,5 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { UsersApi } from '../../../../core/services/catalog-api';
+import { ConfirmDialogService } from '../../../../core/services/dialog';
 
 @Component({
   selector: 'app-users',
@@ -20,6 +21,7 @@ export class Users implements OnInit {
   pageSize = 10;
   totalItems = 0;
   userToDelete: any = null;
+  selectedUser: any = null;
 
   adminCount = computed(() => this.usersList().filter((u) => u.role === 'admin').length);
   customerCount = computed(() => this.usersList().filter((u) => u.role !== 'admin').length);
@@ -43,7 +45,11 @@ export class Users implements OnInit {
     return list;
   });
 
-  constructor(private usersApi: UsersApi, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private usersApi: UsersApi,
+    private cdr: ChangeDetectorRef,
+    private confirmDialog: ConfirmDialogService
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -113,10 +119,37 @@ export class Users implements OnInit {
     return this.filteredUsers().slice(start, start + this.pageSize);
   }
 
-  openDeleteModal(user: any): void {
-    if (!window.confirm(`هل أنت متأكد من حذف حساب المستخدم ${user.name}؟`)) return;
+  async openDeleteModal(user: any): Promise<void> {
+    const confirmed = await this.confirmDialog.open({
+      title: 'تأكيد حذف المستخدم',
+      message: 'هل أنت متأكد من حذف حساب المستخدم؟',
+      itemName: user.name,
+      confirmText: 'نعم، حذف',
+      cancelText: 'إلغاء',
+      variant: 'danger',
+      icon: 'bi-trash3-fill',
+    });
+
+    if (!confirmed) return;
     this.userToDelete = user;
     this.confirmDelete();
+  }
+
+  openDetailsModal(user: any): void {
+    this.selectedUser = user;
+    document.body.style.overflow = 'hidden';
+    this.cdr.markForCheck();
+  }
+
+  closeDetailsModal(): void {
+    this.selectedUser = null;
+    document.body.style.removeProperty('overflow');
+    this.cdr.markForCheck();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedUser) this.closeDetailsModal();
   }
 
   confirmDelete(): void {

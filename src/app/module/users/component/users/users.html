@@ -175,6 +175,14 @@
                       <div class="ds-table-actions">
                         <button
                           type="button"
+                          class="ds-icon-btn"
+                          title="تفاصيل المستخدم"
+                          (click)="openDetailsModal(user)"
+                        >
+                          <i class="bi bi-eye"></i>
+                        </button>
+                        <button
+                          type="button"
                           class="ds-icon-btn ds-icon-btn--danger"
                           title="حذف الحساب"
                           (click)="openDeleteModal(user)"
@@ -216,6 +224,14 @@
                   <div class="ds-table-actions">
                     <button
                       type="button"
+                      class="ds-icon-btn"
+                      title="تفاصيل المستخدم"
+                      (click)="openDetailsModal(user)"
+                    >
+                      <i class="bi bi-eye"></i>
+                    </button>
+                    <button
+                      type="button"
                       class="ds-icon-btn ds-icon-btn--danger"
                       title="حذف"
                       (click)="openDeleteModal(user)"
@@ -240,3 +256,72 @@
     }
   </div>
 </div>
+
+@if (selectedUser; as user) {
+  <div class="ds-modal-backdrop details-modal-backdrop" (click)="closeDetailsModal()" role="presentation">
+        <div
+          class="ds-modal ds-modal--lg user-details-modal"
+          (click)="$event.stopPropagation()"
+          dir="rtl"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div class="ds-modal-header">
+            <div class="ds-modal-title-wrap">
+              <span class="ds-modal-eyebrow">تفاصيل المستخدم</span>
+              <h2>{{ user.name }}</h2>
+            </div>
+            <button type="button" class="ds-modal-close" (click)="closeDetailsModal()" aria-label="إغلاق">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+
+          <div class="ds-modal-body">
+            <div class="user-details-grid">
+              <section class="user-details-profile">
+                <div class="user-avatar-initial user-avatar-initial--lg">{{ user.name?.charAt(0) || '?' }}</div>
+                <h3>{{ user.name }}</h3>
+                <span class="ds-badge" [ngClass]="user.roleClass">
+                  {{ user.role === 'admin' ? 'مدير (Admin)' : 'مستخدم (User)' }}
+                </span>
+              </section>
+
+              <section class="user-details-section">
+                <h3><i class="bi bi-person-vcard"></i> بيانات الحساب</h3>
+                <div class="user-details-meta">
+                  <div><span>الاسم</span><strong>{{ user.name || '-' }}</strong></div>
+                  <div><span>البريد الإلكتروني</span><strong>{{ user.email || '-' }}</strong></div>
+                  <div><span>رقم الهاتف</span><strong>{{ user.phone || '-' }}</strong></div>
+                  <div><span>الصلاحية</span><strong>{{ user.role === 'admin' ? 'مدير' : 'مستخدم' }}</strong></div>
+                  <div><span>تاريخ التسجيل</span><strong>{{ user.createdAt }}</strong></div>
+                  <div><span>عدد العناوين</span><strong>{{ user.addressesCount }}</strong></div>
+                </div>
+              </section>
+
+              <section class="user-details-section user-details-addresses">
+                <h3><i class="bi bi-geo-alt"></i> عناوين الشحن</h3>
+                @if (user.addresses.length) {
+                  <div class="user-addresses-list">
+                    @for (address of user.addresses; track $index) {
+                      <article class="user-address-card">
+                        <strong>عنوان {{ $index + 1 }}</strong>
+                        <span>{{ address.city || '-' }} — {{ address.street || '-' }}</span>
+                        @if (address.details) {
+                          <small>{{ address.details }}</small>
+                        }
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <p class="user-details-empty">لا توجد عناوين شحن مسجلة لهذا المستخدم.</p>
+                }
+              </section>
+            </div>
+          </div>
+
+          <div class="ds-modal-footer">
+            <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDetailsModal()">إغلاق</button>
+          </div>
+        </div>
+  </div>
+}

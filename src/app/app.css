@@ -145,6 +145,54 @@
   z-index: var(--z-dialog, 2500);
 }
 
+.app-confirm-dialog {
+  width: min(390px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  border-radius: 18px;
+}
+
+.app-confirm-dialog .ds-modal-header {
+  padding: 14px 18px;
+}
+
+.app-confirm-dialog .ds-modal-header h3 {
+  font-size: 16px;
+}
+
+.app-confirm-dialog .ds-modal-body {
+  padding: 18px 20px 16px;
+}
+
+.app-confirm-dialog .ds-confirm-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  border-radius: 17px;
+  font-size: 24px;
+}
+
+.app-confirm-dialog .ds-confirm-text {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.app-confirm-dialog .ds-confirm-highlight {
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}
+
+.app-confirm-dialog .ds-modal-footer {
+  padding: 12px 18px;
+}
+
+.app-confirm-dialog .ds-modal-footer .ds-btn {
+  min-width: 92px;
+  justify-content: center;
+}
+
 @keyframes toastIn {
   from {
     opacity: 0;

@@ -358,3 +358,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 960px) {
+  .products-page .ds-desktop-table-wrap {
+    display: none;
+  }
+
+  .products-page .ds-mobile-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .products-page .ds-mobile-card {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .products-page .ds-mobile-list {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-prod-head {
+    align-items: flex-start;
+  }
+
+  .mobile-prod-title strong {
+    white-space: normal;
+    line-height: 1.45;
+  }
+
+  .mobile-prod-foot {
+    align-items: flex-end;
+  }
+
+  .mobile-prod-foot .ds-table-actions {
+    flex-shrink: 0;
+  }
+}
