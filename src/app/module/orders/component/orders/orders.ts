@@ -65,16 +65,31 @@ export class Orders implements OnInit {
 
   private mapOrder(order: any): any {
     const address = order.shippingAddress ?? {};
-    const items = (order.orderItems ?? []).map((item: any) => {
-      const productImages = Array.isArray(item.product?.images)
-        ? item.product.images
-        : item.product?.images
-          ? [item.product.images]
-          : [];
+    const items = (order.orderItems ?? order.items ?? order.cartItems ?? []).map((item: any) => {
+      const product = item.product && typeof item.product === 'object' ? item.product : {};
+      const productName =
+        product.title ??
+        product.name ??
+        item.productName ??
+        item.productTitle ??
+        item.title ??
+        item.name ??
+        '—';
+      const imageValue =
+        product.images ??
+        product.image ??
+        product.imageUrl ??
+        product.thumbnail ??
+        item.images ??
+        item.image ??
+        item.imageUrl ??
+        item.productImage ??
+        item.thumbnail ??
+        [];
+      const productImages = Array.isArray(imageValue) ? imageValue : [imageValue];
       return {
         ...item,
-        productName:
-          item.product?.title ?? item.product?.name ?? item.productName ?? item.title ?? item.name ?? '—',
+        productName: String(productName).trim() || '—',
         images: productImages.map((image: unknown) => this.resolveImageUrl(image)).filter(Boolean),
       };
     });
@@ -126,8 +141,7 @@ export class Orders implements OnInit {
   }
 
   displayProductName(name: string): string {
-    const words = name.trim().split(/\s+/);
-    return words.length > 4 ? `${words.slice(0, 4).join(' ')} ...` : name;
+    return name?.trim() || '—';
   }
 
   openDetails(order: any): void {

@@ -77,16 +77,31 @@ export class DetailsOrder implements OnInit, OnDestroy {
 
   private mapOrder(raw: any): any {
     const address = raw.shippingAddress ?? {};
-    const items = (raw.orderItems ?? []).map((item: any) => {
-      const productImages = Array.isArray(item.product?.images)
-        ? item.product.images
-        : item.product?.images
-          ? [item.product.images]
-          : [];
+    const items = (raw.orderItems ?? raw.items ?? raw.cartItems ?? []).map((item: any) => {
+      const product = item.product && typeof item.product === 'object' ? item.product : {};
+      const productName =
+        product.title ??
+        product.name ??
+        item.productName ??
+        item.productTitle ??
+        item.title ??
+        item.name ??
+        'منتج';
+      const imageValue =
+        product.images ??
+        product.image ??
+        product.imageUrl ??
+        product.thumbnail ??
+        item.images ??
+        item.image ??
+        item.imageUrl ??
+        item.productImage ??
+        item.thumbnail ??
+        [];
+      const productImages = Array.isArray(imageValue) ? imageValue : [imageValue];
       return {
         ...item,
-        productName:
-          item.product?.title ?? item.product?.name ?? item.productName ?? item.title ?? item.name ?? 'منتج',
+        productName: String(productName).trim() || 'منتج',
         image: this.resolveImageUrl(productImages[0]),
         unitPrice: Number(item.price || 0),
         quantity: Number(item.quantity || 1),

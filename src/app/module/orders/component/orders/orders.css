@@ -132,9 +132,10 @@
 
 .table-product-info strong {
   color: var(--text-primary, #0f172a);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .table-product-info span {
