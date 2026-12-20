@@ -247,14 +247,96 @@
     grid-template-columns: 1fr;
   }
 
+  .settings-sidebar-wrap {
+    width: 100%;
+  }
+
+  .admin-summary-card {
+    width: 100%;
+  }
+
   .settings-sidebar {
     flex-direction: row;
     overflow-x: auto;
     padding: 8px;
+    width: 100%;
+    scrollbar-width: thin;
   }
 
   .settings-sidebar button {
     width: auto;
+    flex: 0 0 auto;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .settings-layout {
+    gap: 14px;
+  }
+
+  .admin-summary-card {
+    padding: 14px;
+  }
+
+  .admin-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .settings-content-card {
+    padding: 18px 14px;
+  }
+
+  .section-header {
+    margin-bottom: 16px;
+  }
+
+  .setting-toggle-row {
+    align-items: flex-start;
+  }
+
+  .setting-toggle-row > div {
+    min-width: 0;
+  }
+
+  .setting-toggle-row strong {
+    line-height: 1.5;
+  }
+
+  .pass-input-wrap {
+    width: 100%;
+  }
+
+  .settings-page .ds-banner-actions,
+  .settings-page .ds-banner-actions .ds-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-summary-info {
+    max-width: calc(100% - 60px);
+  }
+
+  .admin-summary-info > span:not(.ds-badge) {
+    width: 100%;
+  }
+
+  .settings-sidebar {
+    gap: 4px;
+  }
+
+  .settings-sidebar button {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .settings-content-card {
+    border-radius: 12px;
+  }
+
+  .setting-toggle-row {
+    padding: 12px;
   }
 }
