@@ -181,7 +181,7 @@
             <table class="ds-table products-table">
               <thead>
                 <tr>
-                  <th style="width: 30%;">المنتج</th>
+                  <th style="width: 22%;">المنتج</th>
                   <th>القسم</th>
                   <th>الماركة</th>
                   <th>السعر</th>
@@ -202,8 +202,8 @@
                           }
                         </div>
                         <div class="product-title-desc">
-                          <strong>{{ item.title }}</strong>
-                          <span>{{ item.description }}</span>
+                          <strong [title]="item.title">{{ item.title }}</strong>
+                          <span [title]="item.description">{{ item.description }}</span>
                         </div>
                       </div>
                     </td>
@@ -252,7 +252,7 @@
                     }
                   </div>
                   <div class="mobile-prod-title">
-                    <strong>{{ item.title }}</strong>
+                    <strong [title]="item.title">{{ item.title }}</strong>
                     <span>{{ item.category || '-' }} • {{ item.brand || '-' }}</span>
                   </div>
                 </div>
