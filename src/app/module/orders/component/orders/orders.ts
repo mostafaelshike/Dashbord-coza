@@ -82,39 +82,22 @@ export class Orders implements OnInit {
   private mapOrder(order: any, productLookup?: Map<string, any>): any {
     const address = order.shippingAddress ?? {};
     const items = (order.orderItems ?? order.items ?? order.cartItems ?? []).map((item: any) => {
+      const populatedProduct = item.product && typeof item.product === 'object' ? item.product : {};
       const productId =
         typeof item.product === 'string'
           ? item.product
           : item.productId ??
-            item.product?.id ??
-            item.product?._id ??
             item.productID ??
+            populatedProduct._id ??
+            populatedProduct.id ??
             '';
-      const populatedProduct = item.product && typeof item.product === 'object' ? item.product : {};
-      const product = productLookup?.get(String(productId)) ?? populatedProduct;
+      const product = this.findCatalogProduct(productId, populatedProduct, productLookup);
       const productName =
-        product.title ??
-        product.name ??
-        item.productName ??
-        item.productTitle ??
-        item.title ??
-        item.name ??
-        '—';
-      const imageValue =
-        product.images ??
-        product.image ??
-        product.imageUrl ??
-        product.thumbnail ??
-        item.images ??
-        item.image ??
-        item.imageUrl ??
-        item.productImage ??
-        item.thumbnail ??
-        [];
-      const productImages = Array.isArray(imageValue) ? imageValue : [imageValue];
+        this.findDeepText([product, item], ['title', 'productTitle', 'productName', 'name']) || '—';
+      const productImages = this.findDeepImages([product, item]);
       return {
         ...item,
-        productName: String(productName).trim() || '—',
+        productName,
         images: productImages.map((image: unknown) => this.resolveImageUrl(image)).filter(Boolean),
       };
     });
@@ -158,6 +141,82 @@ export class Orders implements OnInit {
     if (source.startsWith('/')) return `${baseUrl}${source}`;
     if (source.startsWith('uploads/')) return `${baseUrl}/${source}`;
     return `${baseUrl}/uploads/${source}`;
+  }
+
+  private findCatalogProduct(
+    productId: string,
+    populatedProduct: any,
+    productLookup?: Map<string, any>
+  ): any {
+    const directId = typeof productId === 'string' ? productId : '';
+    return (directId && productLookup?.get(directId)) ?? populatedProduct;
+  }
+
+  private findDeepValue(value: unknown, keys: string[], depth = 0): string {
+    if (!value || depth > 5) return '';
+    if (typeof value === 'string') return '';
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        const result = this.findDeepValue(entry, keys, depth + 1);
+        if (result) return result;
+      }
+      return '';
+    }
+    if (typeof value !== 'object') return '';
+    const record = value as Record<string, unknown>;
+    for (const key of keys) {
+      if (typeof record[key] === 'string' && record[key]) return record[key] as string;
+    }
+    for (const nested of Object.values(record)) {
+      const result = this.findDeepValue(nested, keys, depth + 1);
+      if (result) return result;
+    }
+    return '';
+  }
+
+  private findDeepText(values: unknown[], keys: string[]): string {
+    for (const value of values) {
+      const found = this.findDeepTextInValue(value, keys, 0);
+      if (found) return found.trim();
+    }
+    return '';
+  }
+
+  private findDeepTextInValue(value: unknown, keys: string[], depth: number): string {
+    if (!value || depth > 5) return '';
+    if (typeof value !== 'object') return '';
+    const record = value as Record<string, unknown>;
+    for (const key of keys) {
+      if (typeof record[key] === 'string' && record[key].trim()) return record[key];
+    }
+    for (const nested of Object.values(record)) {
+      const result = this.findDeepTextInValue(nested, keys, depth + 1);
+      if (result) return result;
+    }
+    return '';
+  }
+
+  private findDeepImages(values: unknown[]): unknown[] {
+    const images: unknown[] = [];
+    const visit = (value: unknown, depth = 0): void => {
+      if (!value || depth > 5) return;
+      if (typeof value === 'string') {
+        if (/^(https?:|data:|blob:|\/|uploads\/|assets\/)/i.test(value)) images.push(value);
+        return;
+      }
+      if (Array.isArray(value)) {
+        value.forEach((entry) => visit(entry, depth + 1));
+        return;
+      }
+      if (typeof value !== 'object') return;
+      const record = value as Record<string, unknown>;
+      for (const key of ['images', 'image', 'imageUrl', 'productImage', 'thumbnail', 'url']) {
+        if (record[key] !== undefined) visit(record[key], depth + 1);
+      }
+      for (const nested of Object.values(record)) visit(nested, depth + 1);
+    };
+    values.forEach((value) => visit(value));
+    return [...new Set(images)];
   }
 
   hideBrokenImage(event: Event): void {
