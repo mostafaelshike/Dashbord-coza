@@ -254,10 +254,6 @@
     grid-template-columns: 1fr;
   }
 
-  .user-modal-backdrop {
-    align-items: flex-end;
-  }
-
   .user-details-modal {
     width: 100%;
     height: 92vh;

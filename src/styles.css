@@ -1111,6 +1111,22 @@ a {
   background: var(--bg-surface);
 }
 
+.details-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.details-modal-backdrop .ds-modal {
+  margin: auto;
+  height: min(720px, calc(100vh - 40px));
+  max-height: calc(100vh - 40px);
+  min-height: 0;
+}
+
 .ds-confirm-body {
   text-align: center;
   padding: 28px 24px 20px;
@@ -1307,6 +1323,17 @@ a {
 
   .ds-modal-footer .ds-btn {
     flex: 1;
+  }
+
+  .details-modal-backdrop {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .details-modal-backdrop .ds-modal {
+    width: 100%;
+    height: min(92vh, 720px);
+    max-height: 92vh;
   }
 }
 

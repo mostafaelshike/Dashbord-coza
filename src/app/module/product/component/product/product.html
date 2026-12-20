@@ -300,7 +300,7 @@
 
 <!-- Product Details Modal -->
 @if (selectedProduct; as product) {
-  <div class="ds-modal-backdrop" (click)="closeDetailsModal()" role="presentation">
+  <div class="ds-modal-backdrop details-modal-backdrop" (click)="closeDetailsModal()" role="presentation">
     <div
       class="ds-modal ds-modal--lg product-details-modal"
       (click)="$event.stopPropagation()"
