@@ -238,6 +238,9 @@
 
 /* Quick Details Modal Extras */
 .order-details-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 2000);
   align-items: center !important;
   justify-content: center;
   overflow-y: auto;

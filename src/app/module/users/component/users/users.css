@@ -105,6 +105,11 @@
 
 /* User Detail Modal */
 .user-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 2000);
+  align-items: center;
+  justify-content: center;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
