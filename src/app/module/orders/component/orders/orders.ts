@@ -21,6 +21,7 @@ export class Orders implements OnInit, OnDestroy {
   updatingOrderId: string | null = null;
   isLoading = true;
   hasError = false;
+  private pageScrollLocked = false;
 
   readonly statusOptions = [
     { value: 'pending', label: 'قيد الانتظار' },
@@ -238,6 +239,7 @@ export class Orders implements OnInit, OnDestroy {
   openDetails(order: any): void {
     this.selectedOrder = order;
     document.body.style.overflow = 'hidden';
+    this.pageScrollLocked = true;
   }
 
   closeDetails(): void {
@@ -246,7 +248,9 @@ export class Orders implements OnInit, OnDestroy {
   }
 
   private restorePageScroll(): void {
+    if (!this.pageScrollLocked) return;
     document.body.style.removeProperty('overflow');
+    this.pageScrollLocked = false;
   }
 
   @HostListener('document:keydown.escape')
