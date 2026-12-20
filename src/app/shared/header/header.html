@@ -1,31 +1,181 @@
 <header class="header-container" dir="rtl">
-  
   <div class="header-right-side">
-    <button type="button" class="sidebar-toggle-btn" [class.visible]="sidebarHidden" (click)="toggleSidebar()" aria-label="فتح أو إغلاق القائمة الجانبية" title="القائمة الجانبية">
+    <button
+      type="button"
+      class="sidebar-toggle-btn"
+      [class.visible]="sidebarHidden() || isMobileViewport()"
+      (click)="toggleSidebar()"
+      aria-label="فتح أو إغلاق القائمة الجانبية"
+      title="القائمة الجانبية"
+    >
       <i class="bi bi-list"></i>
     </button>
-    <button *ngIf="showBackBtn" class="back-arrow-btn" (click)="goBack()" title="رجوع">
-      <i class="bi bi-arrow-right"></i>
-    </button>
-    <h1 class="page-title">{{ pageTitle }}</h1>
+
+    @if (showBackBtn) {
+      <button
+        type="button"
+        class="back-arrow-btn"
+        (click)="goBack()"
+        aria-label="رجوع"
+        title="رجوع"
+      >
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    }
+
+    <div class="header-heading">
+      <nav class="breadcrumbs" aria-label="مسار التنقل">
+        <a routerLink="/dashboard/statistics" class="breadcrumb-home">
+          <i class="bi bi-house-door"></i>
+          <span>لوحة التحكم</span>
+        </a>
+        @for (crumb of resolvedBreadcrumbs(); track crumb.label; let isLast = $last) {
+          <i class="bi bi-chevron-left breadcrumb-sep" aria-hidden="true"></i>
+          @if (crumb.route && !isLast) {
+            <a [routerLink]="crumb.route" class="breadcrumb-link">{{ crumb.label }}</a>
+          } @else {
+            <span class="breadcrumb-current">{{ crumb.label }}</span>
+          }
+        }
+      </nav>
+      <h1 class="page-title">{{ pageTitle }}</h1>
+    </div>
   </div>
 
-  
-  <div class="user-profile">
-    <div class="icon-btn notification-btn" title="الإشعارات">
-      <i class="bi bi-bell-fill"></i>
-      <span class="badge">3</span>
+  <div class="header-left-side">
+    <!-- Notification Bell -->
+    <div class="header-dropdown-wrap">
+      <button
+        type="button"
+        class="icon-btn notification-btn"
+        [class.active]="notificationsOpen()"
+        (click)="toggleNotifications()"
+        aria-label="مركز الإشعارات"
+        [attr.aria-expanded]="notificationsOpen()"
+        title="الإشعارات"
+      >
+        <i class="bi bi-bell-fill"></i>
+        @if (unreadCount() > 0) {
+          <span class="badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+        }
+      </button>
+
+      @if (notificationsOpen()) {
+        <div class="header-popover notifications-popover" role="region" aria-label="الإشعارات الأخيرة">
+          <div class="popover-header">
+            <div>
+              <strong>مركز الإشعارات</strong>
+              <span>أحدث تنبيهات النظام</span>
+            </div>
+            @if (notificationsHistory().length) {
+              <button type="button" class="popover-clear-btn" (click)="clearNotifications()">
+                مسح الكل
+              </button>
+            }
+          </div>
+
+          <div class="popover-body">
+            @if (!notificationsHistory().length) {
+              <div class="popover-empty">
+                <i class="bi bi-bell-slash"></i>
+                <span>لا توجد إشعارات حديثة</span>
+              </div>
+            } @else {
+              @for (item of notificationsHistory(); track item.id) {
+                <div class="notif-item" [class]="'notif-item--' + item.type">
+                  <div class="notif-dot-icon">
+                    @if (item.type === 'success') {
+                      <i class="bi bi-check-circle-fill"></i>
+                    } @else if (item.type === 'error') {
+                      <i class="bi bi-x-circle-fill"></i>
+                    } @else if (item.type === 'warning') {
+                      <i class="bi bi-exclamation-triangle-fill"></i>
+                    } @else {
+                      <i class="bi bi-info-circle-fill"></i>
+                    }
+                  </div>
+                  <div class="notif-copy">
+                    <strong>{{ item.title }}</strong>
+                    <p>{{ item.message }}</p>
+                    <small>{{ formatTime(item.createdAt) }}</small>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
     </div>
-    
+
     <div class="divider"></div>
-    
-    <div class="avatar-wrap">
-      <i class="bi bi-person-circle default-avatar"></i>
-    </div>
-   
-    <div class="user-info">
-      <span class="user-name">مدير النظام</span>
-      <span class="user-handle">&#64;admin.elzobir</span>
+
+    <!-- Admin Profile Dropdown -->
+    <div class="header-dropdown-wrap">
+      <button
+        type="button"
+        class="user-profile-btn"
+        [class.active]="profileMenuOpen()"
+        (click)="toggleProfileMenu()"
+        [attr.aria-expanded]="profileMenuOpen()"
+        aria-label="قائمة الحساب"
+      >
+        <div class="avatar-wrap">
+          <span>{{ userName().charAt(0) }}</span>
+        </div>
+
+        <div class="user-info">
+          <span class="user-name">{{ userName() }}</span>
+          <span class="user-handle">{{ userRoleLabel() }}</span>
+        </div>
+
+        <i class="bi bi-chevron-down profile-chevron" [class.rotated]="profileMenuOpen()"></i>
+      </button>
+
+      @if (profileMenuOpen()) {
+        <div class="header-popover profile-popover" role="menu">
+          <div class="profile-summary">
+            <div class="avatar-wrap avatar-wrap--lg">
+              <span>{{ userName().charAt(0) }}</span>
+            </div>
+            <div class="profile-summary-info">
+              <strong>{{ userName() }}</strong>
+              <span>{{ userHandle() }}</span>
+              <span class="ds-badge ds-badge--brand">{{ userRoleLabel() }}</span>
+            </div>
+          </div>
+
+          <div class="popover-menu-list">
+            <a
+              routerLink="/dashboard/sting"
+              class="popover-menu-item"
+              role="menuitem"
+              (click)="closeAllDropdowns()"
+            >
+              <i class="bi bi-person-gear"></i>
+              <span>الملف الشخصي والإعدادات</span>
+            </a>
+            <a
+              routerLink="/dashboard/orders"
+              class="popover-menu-item"
+              role="menuitem"
+              (click)="closeAllDropdowns()"
+            >
+              <i class="bi bi-bag-check"></i>
+              <span>إدارة الطلبات</span>
+            </a>
+            <div class="popover-divider"></div>
+            <button
+              type="button"
+              class="popover-menu-item popover-menu-item--danger"
+              role="menuitem"
+              (click)="logout()"
+            >
+              <i class="bi bi-box-arrow-right"></i>
+              <span>تسجيل الخروج</span>
+            </button>
+          </div>
+        </div>
+      }
     </div>
   </div>
 </header>

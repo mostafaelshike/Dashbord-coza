@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { BrandApi, CategoryApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
@@ -19,11 +19,14 @@ export class Product implements OnInit {
   isDeleteModalOpen = false;
   isEditMode = false;
   isLoading = signal(false);
+  hasError = signal(false);
   saving = false;
 
   searchTerm = signal('');
-
-  filterSort = signal<'newest' | 'oldest'>('newest');
+  filterSort = signal<'newest' | 'oldest' | 'priceDesc' | 'priceAsc'>('newest');
+  selectedCategory = signal('all');
+  selectedBrand = signal('all');
+  stockFilter = signal('all');
 
   imagePreviews: ProductImagePreview[] = [];
   editingId: string | null = null;
@@ -48,14 +51,35 @@ export class Product implements OnInit {
   pageSize = 10;
   totalItems = 0;
 
+  inStockCount = computed(() =>
+    this.productsList().filter((p) => p.stockStatus?.includes('متوفر') && !p.stockStatus?.includes('غير')).length
+  );
+  lowOrOutStockCount = computed(() =>
+    this.productsList().filter((p) => p.stockStatus?.includes('منخفض') || p.stockStatus?.includes('غير')).length
+  );
+  originalCount = computed(() => this.productsList().filter((p) => p.isOriginal).length);
+
   filteredProducts = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
-    const products = this.productsList().filter((product) =>
-      !term || `${product.title} ${product.description} ${product.category} ${product.brand}`
-        .toLowerCase()
-        .includes(term)
-    );
+    const cat = this.selectedCategory();
+    const brand = this.selectedBrand();
+    const stock = this.stockFilter();
+
+    const products = this.productsList().filter((product) => {
+      const matchesTerm =
+        !term ||
+        `${product.title} ${product.description} ${product.category} ${product.brand}`
+          .toLowerCase()
+          .includes(term);
+      const matchesCat = cat === 'all' || product.categoryId === cat || product.category === cat;
+      const matchesBrand = brand === 'all' || product.brandId === brand || product.brand === brand;
+      const matchesStock = stock === 'all' || product.stockStatus === stock;
+      return matchesTerm && matchesCat && matchesBrand && matchesStock;
+    });
+
     return products.sort((a, b) => {
+      if (this.filterSort() === 'priceDesc') return Number(b.price || 0) - Number(a.price || 0);
+      if (this.filterSort() === 'priceAsc') return Number(a.price || 0) - Number(b.price || 0);
       const dateA = new Date(a.createdAt ?? 0).getTime();
       const dateB = new Date(b.createdAt ?? 0).getTime();
       return this.filterSort() === 'newest' ? dateB - dateA : dateA - dateB;
@@ -71,16 +95,17 @@ export class Product implements OnInit {
     private products: ProductApi,
     private categoriesApi: CategoryApi,
     private brandsApi: BrandApi,
-    private notifications: NotificationService
+    private notifications: NotificationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.loadAll();
-
   }
 
   loadAll(): void {
     this.isLoading.set(true);
+    this.hasError.set(false);
 
     forkJoin({
       products: this.products.listAll(),
@@ -107,6 +132,7 @@ export class Product implements OnInit {
         this.isLoading.set(false);
       },
       error: () => {
+        this.hasError.set(true);
         this.isLoading.set(false);
       },
     });
@@ -115,6 +141,7 @@ export class Product implements OnInit {
   loadProductsServerSide(page = this.currentPage): void {
     this.currentPage = page;
     this.isLoading.set(true);
+    this.hasError.set(false);
     this.products.listAll().subscribe({
       next: (products) => {
         this.productsList.set(products.map((p: any) => this.mapProduct(p)));
@@ -126,8 +153,9 @@ export class Product implements OnInit {
         this.isLoading.set(false);
       },
       error: () => {
+        this.hasError.set(true);
         this.isLoading.set(false);
-      }
+      },
     });
   }
 
@@ -145,6 +173,12 @@ export class Product implements OnInit {
     };
   }
 
+  stockBadgeClass(status: string): string {
+    if (status?.includes('غير')) return 'ds-badge--danger';
+    if (status?.includes('منخفض')) return 'ds-badge--warning';
+    return 'ds-badge--success';
+  }
+
   onSearchChange(term: string): void {
     this.searchTerm.set(term);
     this.currentPage = 1;
@@ -155,8 +189,32 @@ export class Product implements OnInit {
     this.currentPage = 1;
   }
 
+  clearAllFilters(): void {
+    this.searchTerm.set('');
+    this.selectedCategory.set('all');
+    this.selectedBrand.set('all');
+    this.stockFilter.set('all');
+    this.filterSort.set('newest');
+    this.currentPage = 1;
+  }
+
+  onCategoryFilterChange(value: string): void {
+    this.selectedCategory.set(value);
+    this.currentPage = 1;
+  }
+
+  onBrandFilterChange(value: string): void {
+    this.selectedBrand.set(value);
+    this.currentPage = 1;
+  }
+
+  onStockFilterChange(value: string): void {
+    this.stockFilter.set(value);
+    this.currentPage = 1;
+  }
+
   onSortChange(value: string): void {
-    this.filterSort.set(value as 'newest' | 'oldest');
+    this.filterSort.set(value as 'newest' | 'oldest' | 'priceDesc' | 'priceAsc');
     this.currentPage = 1;
   }
 
@@ -213,6 +271,15 @@ export class Product implements OnInit {
     this.isModalOpen = false;
   }
 
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isDeleteModalOpen) {
+      this.closeDeleteModal();
+    } else if (this.isModalOpen) {
+      this.closeModal();
+    }
+  }
+
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []).filter((f) => f.type.startsWith('image/'));
@@ -229,10 +296,12 @@ export class Product implements OnInit {
       reader.onload = () => {
         preview.src = typeof reader.result === 'string' ? reader.result : '';
         this.imagePreviews = [...this.imagePreviews];
+        this.cdr.markForCheck();
       };
       reader.onerror = () => {
         this.imagePreviews = this.imagePreviews.filter((image) => image !== preview);
         this.notifications.show('تعذر تحميل معاينة الصورة', 'error');
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     });
@@ -244,14 +313,17 @@ export class Product implements OnInit {
     this.imagePreviews = this.imagePreviews.filter((_, imageIndex) => imageIndex !== index);
   }
 
+  hideBrokenImage(event: Event): void {
+    const image = event.currentTarget;
+    if (image instanceof HTMLImageElement) image.style.display = 'none';
+  }
+
   private selectedImageFiles(): File[] {
-    return this.imagePreviews.flatMap((preview) => preview.file ? [preview.file] : []);
+    return this.imagePreviews.flatMap((preview) => (preview.file ? [preview.file] : []));
   }
 
   private retainedImageUrls(): string[] {
-    return this.imagePreviews
-      .filter((preview) => !preview.file)
-      .map((preview) => preview.src);
+    return this.imagePreviews.filter((preview) => !preview.file).map((preview) => preview.src);
   }
 
   saveProduct(): void {
@@ -315,6 +387,7 @@ export class Product implements OnInit {
         },
         error: () => {
           this.saving = false;
+          this.cdr.markForCheck();
         },
       });
     } else {
@@ -326,6 +399,7 @@ export class Product implements OnInit {
         },
         error: () => {
           this.saving = false;
+          this.cdr.markForCheck();
         },
       });
     }
@@ -358,7 +432,8 @@ export class Product implements OnInit {
       },
       error: () => {
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
-}
+}

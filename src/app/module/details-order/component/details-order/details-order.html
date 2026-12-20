@@ -1,1 +1,189 @@
-<p>details-order works!</p>
+<app-header pageTitle="تفاصيل الطلب" [showBackBtn]="true"></app-header>
+
+<div class="ds-page details-order-page" dir="rtl">
+  <div class="ds-container">
+    @if (isLoading()) {
+      <app-skeleton-loader variant="details"></app-skeleton-loader>
+    } @else if (hasError() || !order()) {
+      <div class="ds-error-state">
+        <div class="ds-state-icon"><i class="bi bi-receipt-cutoff"></i></div>
+        <h3>تعذر العثور على الطلب</h3>
+        <p>لم يتم العثور على بيانات هذا الطلب أو تعذر الاتصال بالخادم.</p>
+        <div class="error-actions">
+          <button type="button" class="ds-btn ds-btn-primary" (click)="loadOrder()">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>إعادة المحاولة</span>
+          </button>
+          <a routerLink="/dashboard/orders" class="ds-btn ds-btn-secondary">
+            <span>العودة للطلبات</span>
+          </a>
+        </div>
+      </div>
+    } @else if (order(); as current) {
+      <section class="ds-page-banner">
+        <div class="ds-banner-info">
+          <span class="ds-eyebrow">
+            <i class="bi bi-receipt"></i>
+            ملف الطلب الكامل • {{ current.date }}
+          </span>
+          <h2 class="ds-banner-title">طلب #{{ current.id }}</h2>
+          <p class="ds-banner-subtitle">
+            متابعة حالة التنفيذ والشحن، عناصر الطلب، وبيانات العميل والفاتورة.
+          </p>
+        </div>
+
+        <div class="ds-banner-actions no-print">
+          <div class="ds-select-pill">
+            <i class="bi bi-sliders"></i>
+            <select
+              [ngModel]="current.status"
+              [disabled]="updatingStatus()"
+              (ngModelChange)="updateStatus($event)"
+              aria-label="تحديث حالة الطلب"
+            >
+              @for (opt of statusOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <button type="button" class="ds-btn ds-btn-secondary" (click)="printOrder()">
+            <i class="bi bi-printer"></i>
+            <span>طباعة</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Progress Stepper -->
+      <section class="stepper-card">
+        @if (current.status === 'cancelled') {
+          <div class="cancelled-alert">
+            <i class="bi bi-x-octagon-fill"></i>
+            <div>
+              <strong>هذا الطلب ملغي</strong>
+              <span>يمكنك تغيير الحالة من القائمة أعلاه لإعادة تفعيل الطلب إذا لزم الأمر.</span>
+            </div>
+          </div>
+        } @else {
+          <div class="order-stepper">
+            @for (step of progressSteps; track step; let idx = $index) {
+              <div class="stepper-step" [class.done]="isStepDone(step)">
+                <div class="step-circle">
+                  <i class="bi" [ngClass]="stepIcon(step)"></i>
+                </div>
+                <span class="step-label">{{ stepLabel(step) }}</span>
+              </div>
+              @if (idx < progressSteps.length - 1) {
+                <div class="step-connector" [class.done]="isStepDone(progressSteps[idx + 1])"></div>
+              }
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Main Details Grid -->
+      <div class="details-layout">
+        <!-- Order Items -->
+        <section class="detail-card">
+          <div class="detail-card-header">
+            <h3><i class="bi bi-box-seam"></i> المنتجات المطلوبة ({{ current.items.length }})</h3>
+            <span class="ds-badge ds-badge--brand">الإجمالي: {{ current.total | number }} د.ع</span>
+          </div>
+
+          @if (!current.items.length) {
+            <div class="ds-empty-state">
+              <div class="ds-state-icon"><i class="bi bi-box"></i></div>
+              <h3>لا توجد منتجات مسجلة</h3>
+              <p>لم يتم العثور على عناصر ضمن هذا الطلب.</p>
+            </div>
+          } @else {
+            <div class="items-list">
+              @for (item of current.items; track $index) {
+                <article class="item-row">
+                  <div class="item-thumb">
+                    <i class="bi bi-image"></i>
+                    @if (item.image) {
+                      <img [src]="item.image" [alt]="item.productName" (error)="hideBrokenImage($event)" />
+                    }
+                  </div>
+                  <div class="item-info">
+                    <strong>{{ item.productName }}</strong>
+                    <span>سعر الوحدة: {{ item.unitPrice | number }} د.ع × {{ item.quantity }}</span>
+                  </div>
+                  <div class="item-subtotal">
+                    <strong>{{ item.unitPrice * item.quantity | number }} د.ع</strong>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Customer, Shipping & Payment Sidebar -->
+        <aside class="details-sidebar">
+          <section class="detail-card">
+            <div class="detail-card-header">
+              <h3><i class="bi bi-person-badge"></i> بيانات العميل</h3>
+            </div>
+            <div class="info-list">
+              <div class="info-pair">
+                <span>الاسم الكامل</span>
+                <strong>{{ current.customerName }}</strong>
+              </div>
+              <div class="info-pair">
+                <span>رقم الهاتف</span>
+                <strong>{{ current.phone }}</strong>
+              </div>
+              <div class="info-pair">
+                <span>البريد الإلكتروني</span>
+                <strong>{{ current.email }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-card">
+            <div class="detail-card-header">
+              <h3><i class="bi bi-geo-alt"></i> عنوان التوصيل</h3>
+            </div>
+            <div class="info-list">
+              <div class="info-pair">
+                <span>المدينة</span>
+                <strong>{{ current.city }}</strong>
+              </div>
+              <div class="info-pair">
+                <span>الشارع / المنطقة</span>
+                <strong>{{ current.street }}</strong>
+              </div>
+              <div class="info-pair">
+                <span>تفاصيل إضافية</span>
+                <strong>{{ current.details }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-card">
+            <div class="detail-card-header">
+              <h3><i class="bi bi-credit-card"></i> الدفع والفاتورة</h3>
+            </div>
+            <div class="info-list">
+              <div class="info-pair">
+                <span>طريقة الدفع</span>
+                <strong>{{ current.paymentMethod }}</strong>
+              </div>
+              <div class="info-pair">
+                <span>حالة الدفع</span>
+                <span class="ds-badge" [ngClass]="current.isPaid ? 'ds-badge--success' : 'ds-badge--warning'">
+                  {{ current.isPaid ? 'مدفوع بالكامل' : 'غير مدفوع' }}
+                </span>
+              </div>
+              <div class="info-total">
+                <span>المبلغ الإجمالي</span>
+                <strong>{{ current.total | number }} د.ع</strong>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

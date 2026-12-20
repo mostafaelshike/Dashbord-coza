@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+export type PageToken = number | '...';
+
 @Component({
   selector: 'app-pagination',
   standalone: true,
@@ -15,7 +17,7 @@ export class Pagination {
   @Output() pageChange = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
 
-  readonly pageSizeOptions = [10, 25, 50];
+  readonly pageSizeOptions = [10, 25, 50, 100];
 
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
@@ -25,6 +27,24 @@ export class Pagination {
     const start = Math.max(1, this.currentPage - 2);
     const end = Math.min(this.totalPages, this.currentPage + 2);
     return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+  }
+
+  get pageTokens(): PageToken[] {
+    const total = this.totalPages;
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+
+    const tokens: PageToken[] = [1];
+    const start = Math.max(2, this.currentPage - 1);
+    const end = Math.min(total - 1, this.currentPage + 1);
+
+    if (start > 2) tokens.push('...');
+    for (let p = start; p <= end; p++) tokens.push(p);
+    if (end < total - 1) tokens.push('...');
+
+    tokens.push(total);
+    return tokens;
   }
 
   get firstItem(): number {

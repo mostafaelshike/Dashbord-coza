@@ -1,23 +1,29 @@
-<div class="main-wrapper">
-  <button
-    type="button"
-    class="mobile-sidebar-backdrop"
-    *ngIf="mobileSidebarOpen"
-    aria-label="إغلاق القائمة الجانبية"
-    (click)="closeMobileSidebar()"></button>
+<div class="main-wrapper" dir="rtl">
+  @if (mobileSidebarOpen) {
+    <button
+      type="button"
+      class="mobile-sidebar-backdrop"
+      aria-label="إغلاق القائمة الجانبية"
+      (click)="closeMobileSidebar()"
+    ></button>
+  }
+
   <app-navside
     #sideNav
     [mobileOpen]="mobileSidebarOpen"
     [desktopHidden]="!isMobile && desktopHidden"
-    (onToggleSideNav)="onToggleSideNav($any($event))"></app-navside>
+    (onToggleSideNav)="onToggleSideNav($any($event))"
+  ></app-navside>
 
-  <main class="content-area"
-        [style.--header-right]="headerRight"
-        [ngClass]="{
-          'content-expanded': !isSideNavOpen, 
-          'content-collapsed': isSideNavOpen,
-          'desktop-hidden': desktopHidden
-        }">
+  <main
+    class="content-area"
+    [style.--header-right]="headerRight"
+    [ngClass]="{
+      'sidebar-expanded': isSideNavOpen && !desktopHidden && !isMobile,
+      'sidebar-collapsed': !isSideNavOpen && !desktopHidden && !isMobile,
+      'sidebar-hidden': desktopHidden || isMobile
+    }"
+  >
     <router-outlet></router-outlet>
   </main>
 </div>

@@ -1,4 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { OrderApi } from '../../../../core/services/catalog-api';
+import { NotificationService } from '../../../../core/services/notifaction';
+import { environment } from '../../../../../environement/environement';
 
 @Component({
   selector: 'app-details-order',
@@ -6,6 +11,164 @@ import { Component } from '@angular/core';
   templateUrl: './details-order.html',
   styleUrl: './details-order.css',
 })
-export class DetailsOrder {
+export class DetailsOrder implements OnInit, OnDestroy {
+  isLoading = signal(true);
+  hasError = signal(false);
+  updatingStatus = signal(false);
+  order = signal<any | null>(null);
 
+  private orderId = '';
+  private routeSub?: Subscription;
+
+  readonly statusOptions = [
+    { value: 'pending', label: 'قيد الانتظار', icon: 'bi-hourglass-split' },
+    { value: 'processing', label: 'جاري التجهيز', icon: 'bi-box-seam' },
+    { value: 'shipped', label: 'تم الشحن', icon: 'bi-truck' },
+    { value: 'delivered', label: 'تم التوصيل', icon: 'bi-check-circle-fill' },
+    { value: 'cancelled', label: 'ملغي', icon: 'bi-x-circle-fill' },
+  ];
+
+  readonly progressSteps = ['pending', 'processing', 'shipped', 'delivered'];
+
+  constructor(
+    private route: ActivatedRoute,
+    private orderApi: OrderApi,
+    private notifications: NotificationService
+  ) {}
+
+  ngOnInit(): void {
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      this.orderId = params.get('id') || '';
+      if (this.orderId) {
+        this.loadOrder();
+      } else {
+        this.isLoading.set(false);
+        this.hasError.set(true);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+  }
+
+  loadOrder(): void {
+    if (!this.orderId) return;
+    this.isLoading.set(true);
+    this.hasError.set(false);
+
+    this.orderApi.getById(this.orderId).subscribe({
+      next: (res) => {
+        const raw = res?.data ?? res?.order ?? res;
+        if (!raw || (!raw._id && !raw.id)) {
+          this.hasError.set(true);
+          this.isLoading.set(false);
+          return;
+        }
+        this.order.set(this.mapOrder(raw));
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.hasError.set(true);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  private mapOrder(raw: any): any {
+    const address = raw.shippingAddress ?? {};
+    const items = (raw.orderItems ?? []).map((item: any) => {
+      const productImages = Array.isArray(item.product?.images)
+        ? item.product.images
+        : item.product?.images
+          ? [item.product.images]
+          : [];
+      return {
+        ...item,
+        productName:
+          item.product?.title ?? item.product?.name ?? item.productName ?? item.title ?? item.name ?? 'منتج',
+        image: this.resolveImageUrl(productImages[0]),
+        unitPrice: Number(item.price || 0),
+        quantity: Number(item.quantity || 1),
+      };
+    });
+
+    return {
+      ...raw,
+      id: raw._id ?? raw.id,
+      date: raw.createdAt ? new Date(raw.createdAt).toLocaleString('ar-IQ') : '-',
+      customerName: raw.user?.name ?? 'عميل المتجر',
+      phone: raw.user?.phone ?? address.phone ?? '-',
+      email: raw.user?.email ?? '-',
+      city: address.city || '-',
+      street: address.street || '-',
+      details: address.details || '-',
+      items,
+      total: Number(raw.totalOrderPrice ?? 0),
+      paymentMethod: raw.paymentMethod === 'OnlinePayment' ? 'دفع إلكتروني' : 'الدفع عند الاستلام',
+      isPaid: !!raw.isPaid,
+      status: raw.status || 'pending',
+      statusLabel: this.statusOptions.find((s) => s.value === raw.status)?.label ?? raw.status ?? '-',
+    };
+  }
+
+  private resolveImageUrl(image: unknown): string {
+    const imagePath =
+      typeof image === 'string'
+        ? image
+        : image && typeof image === 'object' && 'url' in image && typeof image.url === 'string'
+          ? image.url
+          : '';
+    const source = imagePath.trim().replace(/\\/g, '/');
+    if (!source) return '';
+    if (/^(https?:|data:|blob:)/i.test(source) || source.startsWith('//') || source.startsWith('assets/')) {
+      return source;
+    }
+
+    const baseUrl = environment.baseUrl.replace(/\/$/, '');
+    if (source.startsWith('/')) return `${baseUrl}${source}`;
+    if (source.startsWith('uploads/')) return `${baseUrl}/${source}`;
+    return `${baseUrl}/uploads/${source}`;
+  }
+
+  updateStatus(nextStatus: string): void {
+    const current = this.order();
+    if (!current || !nextStatus || nextStatus === current.status || this.updatingStatus()) return;
+
+    this.updatingStatus.set(true);
+    this.orderApi.updateStatus(current.id, nextStatus).subscribe({
+      next: (updated) => {
+        const raw = updated?.data ?? updated?.order ?? updated;
+        this.order.set(this.mapOrder(raw));
+        this.updatingStatus.set(false);
+        this.notifications.success('تم تحديث حالة الطلب بنجاح');
+      },
+      error: () => {
+        this.updatingStatus.set(false);
+      },
+    });
+  }
+
+  isStepDone(step: string): boolean {
+    const current = this.order();
+    if (!current || current.status === 'cancelled') return false;
+    return this.progressSteps.indexOf(step) <= this.progressSteps.indexOf(current.status);
+  }
+
+  stepLabel(step: string): string {
+    return this.statusOptions.find((s) => s.value === step)?.label ?? step;
+  }
+
+  stepIcon(step: string): string {
+    return this.statusOptions.find((s) => s.value === step)?.icon ?? 'bi-circle';
+  }
+
+  printOrder(): void {
+    window.print();
+  }
+
+  hideBrokenImage(event: Event): void {
+    const image = event.currentTarget;
+    if (image instanceof HTMLImageElement) image.style.display = 'none';
+  }
 }

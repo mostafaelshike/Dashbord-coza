@@ -1,31 +1,84 @@
 <nav class="pagination-control" aria-label="ترقيم الصفحات" dir="rtl">
-  <span class="pagination-count">
-    عرض {{ firstItem }}–{{ lastItem }} من {{ totalItems }}
-  </span>
+  <div class="pagination-summary">
+    <span class="pagination-count">
+      عرض <strong>{{ firstItem }}–{{ lastItem }}</strong> من أصل <strong>{{ totalItems }}</strong>
+    </span>
+    <span class="pagination-page-badge">
+      صفحة {{ currentPage }} من {{ totalPages }}
+    </span>
+  </div>
+
   <div class="pagination-actions">
     <label class="page-size-control">
       <span>لكل صفحة</span>
       <select [value]="pageSize" (change)="changePageSize($event)" aria-label="عدد العناصر في الصفحة">
-        <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
       </select>
     </label>
-    <button type="button" (click)="changePage(currentPage - 1)" [disabled]="currentPage <= 1">
-      السابق
-    </button>
-    <div class="page-numbers" aria-label="صفحات النتائج">
+
+    <div class="page-nav-group">
       <button
-        *ngFor="let page of visiblePages"
         type="button"
-        class="page-number"
-        [class.active]="page === currentPage"
-        [attr.aria-current]="page === currentPage ? 'page' : null"
-        [attr.aria-label]="'الصفحة ' + page"
-        (click)="changePage(page)">
-        {{ page }}
+        class="nav-step-btn"
+        (click)="changePage(1)"
+        [disabled]="currentPage <= 1"
+        aria-label="الصفحة الأولى"
+        title="الصفحة الأولى"
+      >
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+
+      <button
+        type="button"
+        class="nav-text-btn"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage <= 1"
+      >
+        <i class="bi bi-chevron-right"></i>
+        <span>السابق</span>
+      </button>
+
+      <div class="page-numbers" aria-label="صفحات النتائج">
+        @for (token of pageTokens; track $index) {
+          @if (token === '...') {
+            <span class="page-ellipsis" aria-hidden="true">•••</span>
+          } @else {
+            <button
+              type="button"
+              class="page-number"
+              [class.active]="token === currentPage"
+              [attr.aria-current]="token === currentPage ? 'page' : null"
+              [attr.aria-label]="'الصفحة ' + token"
+              (click)="changePage(token)"
+            >
+              {{ token }}
+            </button>
+          }
+        }
+      </div>
+
+      <button
+        type="button"
+        class="nav-text-btn"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages"
+      >
+        <span>التالي</span>
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <button
+        type="button"
+        class="nav-step-btn"
+        (click)="changePage(totalPages)"
+        [disabled]="currentPage >= totalPages"
+        aria-label="الصفحة الأخيرة"
+        title="الصفحة الأخيرة"
+      >
+        <i class="bi bi-chevron-double-left"></i>
       </button>
     </div>
-    <button type="button" (click)="changePage(currentPage + 1)" [disabled]="currentPage >= totalPages">
-      التالي
-    </button>
   </div>
 </nav>

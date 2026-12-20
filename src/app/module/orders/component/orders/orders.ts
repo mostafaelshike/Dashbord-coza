@@ -1,66 +1,70 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core'; 
-import { OrderApi } from '../../../../core/services/catalog-api'; 
-import { NotificationService } from '../../../../core/services/notifaction'; 
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { OrderApi } from '../../../../core/services/catalog-api';
+import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
- 
-@Component({ 
-  selector: 'app-orders', 
-  standalone: false, 
-  templateUrl: './orders.html', 
-  styleUrl: './orders.css', 
-}) 
+
+@Component({
+  selector: 'app-orders',
+  standalone: false,
+  templateUrl: './orders.html',
+  styleUrl: './orders.css',
+})
 export class Orders implements OnInit {
-  activeTab: string = 'all'; 
-  ordersList: any[] = []; 
+  activeTab = 'all';
+  paymentFilter = 'all';
+  sortBy: 'newest' | 'oldest' | 'highest' = 'newest';
+  ordersList: any[] = [];
   currentPage = 1;
   pageSize = 10;
   selectedOrder: any | null = null;
-  searchTerm = ''; 
-  updatingOrderId: string | null = null; 
-  isLoading: boolean = true;
- 
-  readonly statusOptions = [ 
-    { value: 'pending', label: 'قيد الانتظار' }, 
-    { value: 'processing', label: 'جاري التجهيز' }, 
-    { value: 'shipped', label: 'تم الشحن' }, 
-    { value: 'delivered', label: 'تم التوصيل' }, 
-    { value: 'cancelled', label: 'ملغي' } 
-  ]; 
- 
-  constructor( 
-    private ordersApi: OrderApi, 
+  searchTerm = '';
+  updatingOrderId: string | null = null;
+  isLoading = true;
+  hasError = false;
+
+  readonly statusOptions = [
+    { value: 'pending', label: 'قيد الانتظار' },
+    { value: 'processing', label: 'جاري التجهيز' },
+    { value: 'shipped', label: 'تم الشحن' },
+    { value: 'delivered', label: 'تم التوصيل' },
+    { value: 'cancelled', label: 'ملغي' },
+  ];
+
+  constructor(
+    private ordersApi: OrderApi,
     private notification: NotificationService,
     private changeDetector: ChangeDetectorRef
-  ) {} 
- 
-  ngOnInit(): void { 
-    this.loadOrders(); 
-  } 
- 
+  ) {}
+
+  ngOnInit(): void {
+    this.loadOrders();
+  }
+
   get totalOrders(): number {
     return this.ordersList.length;
   }
 
   loadOrders(): void {
     this.isLoading = true;
-    
+    this.hasError = false;
+
     this.ordersApi.listAll().subscribe({
       next: (orders) => {
         this.ordersList = orders.map((order: any) => this.mapOrder(order));
         this.currentPage = 1;
-        this.isLoading = false; 
+        this.isLoading = false;
         this.changeDetector.detectChanges();
       },
       error: () => {
-        this.notification.show('تعذر تحميل الطلبات، حاول مرة أخرى', 'error');
+        this.hasError = true;
         this.isLoading = false;
         this.changeDetector.detectChanges();
-      }
+      },
     });
-  } 
- 
-  private mapOrder(order: any): any { 
-    const address = order.shippingAddress ?? {}; 
+  }
+
+  private mapOrder(order: any): any {
+    const address = order.shippingAddress ?? {};
     const items = (order.orderItems ?? []).map((item: any) => {
       const productImages = Array.isArray(item.product?.images)
         ? item.product.images
@@ -69,35 +73,41 @@ export class Orders implements OnInit {
           : [];
       return {
         ...item,
-        productName: item.product?.title ?? item.product?.name ?? item.productName ?? item.title ?? item.name ?? '—',
-        images: productImages.map((image: unknown) => this.resolveImageUrl(image)).filter(Boolean)
+        productName:
+          item.product?.title ?? item.product?.name ?? item.productName ?? item.title ?? item.name ?? '—',
+        images: productImages.map((image: unknown) => this.resolveImageUrl(image)).filter(Boolean),
       };
     });
-    return { 
-      ...order, 
+    return {
+      ...order,
       id: order._id ?? order.id,
       orderId: order._id ?? order.id,
-      date: order.createdAt ? new Date(order.createdAt).toLocaleString('ar-IQ') : '-', 
-      customerName: order.user?.name ?? '-', 
-      phone: order.user?.phone ?? address.phone ?? '-', 
-      email: order.user?.email ?? '-', 
+      createdAtMs: order.createdAt ? new Date(order.createdAt).getTime() : 0,
+      date: order.createdAt ? new Date(order.createdAt).toLocaleString('ar-IQ') : '-',
+      customerName: order.user?.name ?? '-',
+      phone: order.user?.phone ?? address.phone ?? '-',
+      email: order.user?.email ?? '-',
       items,
       productsText: items.map((item: any) => `${item.productName} x${item.quantity}`).join('، '),
-      amount: `${order.totalOrderPrice ?? 0} د.ع`, 
-      shippingAddress: [address.city, address.street, address.details].filter(Boolean).join('، '), 
-      paymentMethod: order.paymentMethod === 'OnlinePayment' ? 'دفع إلكتروني' : 'الدفع عند الاستلام', 
-      paymentStatus: order.isPaid ? 'مدفوع بالكامل' : 'غير مدفوع', 
+      totalNumber: Number(order.totalOrderPrice ?? 0),
+      amount: `${Number(order.totalOrderPrice ?? 0).toLocaleString('en-US')} د.ع`,
+      shippingAddress: [address.city, address.street, address.details].filter(Boolean).join('، '),
+      rawPaymentMethod: order.paymentMethod || 'CashOnDelivery',
+      paymentMethod: order.paymentMethod === 'OnlinePayment' ? 'دفع إلكتروني' : 'الدفع عند الاستلام',
+      paymentStatus: order.isPaid ? 'مدفوع بالكامل' : 'غير مدفوع',
       statusClass: order.isPaid ? 'paid' : 'unpaid',
-      statusLabel: this.statusOptions.find(status => status.value === order.status)?.label ?? order.status ?? '-'
-    }; 
-  } 
+      statusLabel:
+        this.statusOptions.find((status) => status.value === order.status)?.label ?? order.status ?? '-',
+    };
+  }
 
   private resolveImageUrl(image: unknown): string {
-    const imagePath = typeof image === 'string'
-      ? image
-      : image && typeof image === 'object' && 'url' in image && typeof image.url === 'string'
-        ? image.url
-        : '';
+    const imagePath =
+      typeof image === 'string'
+        ? image
+        : image && typeof image === 'object' && 'url' in image && typeof image.url === 'string'
+          ? image.url
+          : '';
     const source = imagePath.trim().replace(/\\/g, '/');
     if (!source) return '';
     if (/^(https?:|data:|blob:)/i.test(source) || source.startsWith('//') || source.startsWith('assets/')) {
@@ -117,7 +127,7 @@ export class Orders implements OnInit {
 
   displayProductName(name: string): string {
     const words = name.trim().split(/\s+/);
-    return words.length > 3 ? `... ${words.slice(-3).join(' ')}` : name;
+    return words.length > 4 ? `${words.slice(0, 4).join(' ')} ...` : name;
   }
 
   openDetails(order: any): void {
@@ -127,26 +137,67 @@ export class Orders implements OnInit {
   closeDetails(): void {
     this.selectedOrder = null;
   }
- 
-  get filteredOrders(): any[] { 
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedOrder) {
+      this.closeDetails();
+    }
+  }
+
+  get filteredOrders(): any[] {
     const term = this.searchTerm.trim().toLowerCase();
-    return this.ordersList.filter(order =>
-      (this.activeTab === 'all' || order.status === this.activeTab) &&
-      (!term || `${order.orderId} ${order.customerName} ${order.phone} ${order.email}`.toLowerCase().includes(term))
-    );
+    const list = this.ordersList.filter((order) => {
+      const matchesTab = this.activeTab === 'all' || order.status === this.activeTab;
+      const matchesPayment =
+        this.paymentFilter === 'all' ||
+        (this.paymentFilter === 'OnlinePayment'
+          ? order.rawPaymentMethod === 'OnlinePayment'
+          : order.rawPaymentMethod !== 'OnlinePayment');
+      const matchesTerm =
+        !term ||
+        `${order.orderId} ${order.customerName} ${order.phone} ${order.email} ${order.productsText}`
+          .toLowerCase()
+          .includes(term);
+      return matchesTab && matchesPayment && matchesTerm;
+    });
+
+    return list.sort((a, b) => {
+      if (this.sortBy === 'oldest') return a.createdAtMs - b.createdAtMs;
+      if (this.sortBy === 'highest') return b.totalNumber - a.totalNumber;
+      return b.createdAtMs - a.createdAtMs;
+    });
   }
 
   get pagedOrders(): any[] {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.filteredOrders.slice(start, start + this.pageSize);
-  } 
- 
-  countByStatus(status: string): number { 
-    return this.ordersList.filter(order => order.status === status).length;
-  } 
+  }
+
+  countByStatus(status: string): number {
+    return this.ordersList.filter((order) => order.status === status).length;
+  }
 
   onSearchChange(term: string): void {
     this.searchTerm = term;
+    this.currentPage = 1;
+  }
+
+  clearFilters(): void {
+    this.searchTerm = '';
+    this.activeTab = 'all';
+    this.paymentFilter = 'all';
+    this.sortBy = 'newest';
+    this.currentPage = 1;
+  }
+
+  onPaymentFilterChange(value: string): void {
+    this.paymentFilter = value;
+    this.currentPage = 1;
+  }
+
+  onSortChange(value: 'newest' | 'oldest' | 'highest'): void {
+    this.sortBy = value;
     this.currentPage = 1;
   }
 
@@ -158,36 +209,91 @@ export class Orders implements OnInit {
     this.pageSize = pageSize;
     this.currentPage = 1;
   }
- 
-  updateStatus(order: any, status: string): void { 
-    const previousStatus = order.status; 
-    if (!status || status === previousStatus) return; 
- 
-    this.updatingOrderId = order.id; 
-    this.ordersApi.updateStatus(order.id, status).subscribe({ 
-      next: updated => { 
-        const index = this.ordersList.findIndex(item => item.id === order.id); 
+
+  statusBadgeClass(status: string): string {
+    switch (status) {
+      case 'delivered':
+        return 'ds-badge--success';
+      case 'processing':
+      case 'shipped':
+        return 'ds-badge--info';
+      case 'cancelled':
+        return 'ds-badge--danger';
+      default:
+        return 'ds-badge--warning';
+    }
+  }
+
+  updateStatus(order: any, status: string): void {
+    const previousStatus = order.status;
+    if (!status || status === previousStatus) return;
+
+    this.updatingOrderId = order.id;
+    this.ordersApi.updateStatus(order.id, status).subscribe({
+      next: (updated) => {
+        const raw = updated?.data ?? updated?.order ?? updated;
+        const index = this.ordersList.findIndex((item) => item.id === order.id);
         if (index !== -1) {
-          this.ordersList[index] = this.mapOrder(updated);
+          this.ordersList[index] = this.mapOrder(raw);
           if (this.selectedOrder?.id === order.id) this.selectedOrder = this.ordersList[index];
         }
         const lastPage = Math.max(1, Math.ceil(this.filteredOrders.length / this.pageSize));
         this.currentPage = Math.min(this.currentPage, lastPage);
-        this.notification.show('تم تحديث حالة الطلب بنجاح'); 
-        this.updatingOrderId = null; 
+        this.notification.success('تم تحديث حالة الطلب بنجاح');
+        this.updatingOrderId = null;
         this.changeDetector.detectChanges();
-      }, 
-      error: () => { 
-        order.status = previousStatus; 
-        this.notification.show('تعذر تحديث حالة الطلب، حاول مرة أخرى', 'error'); 
-        this.updatingOrderId = null; 
+      },
+      error: () => {
+        order.status = previousStatus;
+        this.updatingOrderId = null;
         this.changeDetector.detectChanges();
-      } 
-    }); 
-  } 
- 
-  filterOrders(tab: string): void { 
-    this.activeTab = tab; 
+      },
+    });
+  }
+
+  filterOrders(tab: string): void {
+    this.activeTab = tab;
     this.currentPage = 1;
-  } 
+  }
+
+  exportOrdersCsv(): void {
+    const rows = this.filteredOrders;
+    if (!rows.length) {
+      this.notification.warning('لا توجد طلبات مطابقة للتصدير حالياً');
+      return;
+    }
+
+    const escapeCsv = (val: unknown): string => {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const header = ['رقم الطلب', 'العميل', 'الهاتف', 'البريد', 'المنتجات', 'الإجمالي', 'الدفع', 'حالة الدفع', 'الحالة', 'التاريخ'];
+    const lines = rows.map((o) =>
+      [
+        o.orderId,
+        o.customerName,
+        o.phone,
+        o.email,
+        o.productsText,
+        o.amount,
+        o.paymentMethod,
+        o.paymentStatus,
+        o.statusLabel,
+        o.date,
+      ]
+        .map(escapeCsv)
+        .join(',')
+    );
+
+    const csv = '\uFEFF' + [header.map(escapeCsv).join(','), ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `zubain-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    this.notification.info(`تم تصدير ${rows.length} طلب إلى ملف CSV`);
+  }
 }

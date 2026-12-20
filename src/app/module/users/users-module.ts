@@ -6,19 +6,19 @@ import { UsersRoutingModule } from './users-routing-module';
 import { Users } from './component/users/users';
 import { Header } from '../../shared/header/header';
 import { Pagination } from '../../shared/pagination/pagination';
+import { SkeletonLoader } from '../../shared/skeleton-loader/skeleton-loader';
 import { TableTextTooltipDirective } from '../../shared/table-text-tooltip.directive';
 
 @NgModule({
-  declarations: [
-    Users
-  ],
+  declarations: [Users],
   imports: [
     CommonModule,
     FormsModule,
     UsersRoutingModule,
     Header,
     Pagination,
-    TableTextTooltipDirective
-  ]
+    SkeletonLoader,
+    TableTextTooltipDirective,
+  ],
 })
-export class UsersModule { }
+export class UsersModule {}

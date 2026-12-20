@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { UsersApi } from '../../../../core/services/catalog-api';
 
 @Component({
@@ -9,11 +9,12 @@ import { UsersApi } from '../../../../core/services/catalog-api';
 })
 export class Users implements OnInit {
   isLoading = signal(false);
+  hasError = signal(false);
   isDeleteModalOpen = false;
+  selectedUser: any = null;
   saving = false;
 
   searchTerm = signal('');
-
   roleFilter = signal<'all' | 'admin' | 'user'>('all');
 
   usersList = signal<any[]>([]);
@@ -22,6 +23,10 @@ export class Users implements OnInit {
   totalItems = 0;
   userToDelete: any = null;
 
+  adminCount = computed(() => this.usersList().filter((u) => u.role === 'admin').length);
+  customerCount = computed(() => this.usersList().filter((u) => u.role !== 'admin').length);
+  withAddressesCount = computed(() => this.usersList().filter((u) => u.addressesCount > 0).length);
+
   filteredUsers = computed(() => {
     let list = [...this.usersList()];
     const term = this.searchTerm().trim().toLowerCase();
@@ -29,7 +34,7 @@ export class Users implements OnInit {
 
     if (term) {
       list = list.filter((u) =>
-        `${u.name} ${u.email} ${u.phone}`.toLowerCase().includes(term)
+        `${u.name} ${u.email} ${u.phone} ${u.primaryCity}`.toLowerCase().includes(term)
       );
     }
 
@@ -40,7 +45,7 @@ export class Users implements OnInit {
     return list;
   });
 
-  constructor(private usersApi: UsersApi) {}
+  constructor(private usersApi: UsersApi, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.load();
@@ -48,41 +53,35 @@ export class Users implements OnInit {
 
   load(): void {
     this.isLoading.set(true);
-    const startTime = Date.now();
+    this.hasError.set(false);
 
     this.usersApi.listAll().subscribe({
       next: (users: any) => {
         const data = Array.isArray(users) ? users : [];
         this.usersList.set(data.map((user: any) => this.mapUser(user)));
         this.totalItems = data.length;
-        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize)));
-        this.ensureMinLoadingTime(startTime);
+        this.currentPage = Math.min(
+          this.currentPage,
+          Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize))
+        );
+        this.isLoading.set(false);
       },
       error: () => {
-        this.ensureMinLoadingTime(startTime);
+        this.hasError.set(true);
+        this.isLoading.set(false);
       },
     });
-  }
-
-  private ensureMinLoadingTime(startTime: number, minTime = 2000): void {
-    const elapsed = Date.now() - startTime;
-    if (elapsed < minTime) {
-      setTimeout(() => this.isLoading.set(false), minTime - elapsed);
-    } else {
-      this.isLoading.set(false);
-    }
   }
 
   private mapUser(user: any) {
     return {
       ...user,
       id: user._id || user.id,
-      roleClass: user.role === 'admin' ? 'role-admin' : 'role-user',
+      roleClass: user.role === 'admin' ? 'ds-badge--brand' : 'ds-badge--neutral',
+      addresses: Array.isArray(user.addresses) ? user.addresses : [],
       addressesCount: user.addresses?.length ?? 0,
       primaryCity: user.addresses?.[0]?.city ?? '-',
-      createdAt: user.createdAt
-        ? new Date(user.createdAt).toLocaleDateString('ar-IQ')
-        : '-',
+      createdAt: user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-IQ') : '-',
     };
   }
 
@@ -99,7 +98,6 @@ export class Users implements OnInit {
   onRoleFilterChange(value: string): void {
     this.roleFilter.set(value as 'all' | 'admin' | 'user');
     this.currentPage = 1;
-    this.load();
   }
 
   changePage(page: number): void {
@@ -116,6 +114,14 @@ export class Users implements OnInit {
     return this.filteredUsers().slice(start, start + this.pageSize);
   }
 
+  openDetailsModal(user: any): void {
+    this.selectedUser = user;
+  }
+
+  closeDetailsModal(): void {
+    this.selectedUser = null;
+  }
+
   openDeleteModal(user: any): void {
     this.userToDelete = user;
     this.isDeleteModalOpen = true;
@@ -126,44 +132,37 @@ export class Users implements OnInit {
     this.userToDelete = null;
   }
 
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isDeleteModalOpen) {
+      this.closeDeleteModal();
+    } else if (this.selectedUser) {
+      this.closeDetailsModal();
+    }
+  }
+
   confirmDelete(): void {
     if (!this.userToDelete || this.saving) return;
 
     this.saving = true;
     const id = this.userToDelete.id;
-    const startTime = Date.now();
 
     this.usersApi.delete(id).subscribe({
       next: () => {
         this.usersList.update((list) => list.filter((u) => u.id !== id));
-        this.totalItems = Math.max(0, this.totalItems - 1);
-        if (this.usersList().length === 0 && this.currentPage > 1) {
-          this.currentPage -= 1;
-        } 
-        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize)));
-        this.finishDeleting(startTime);
+        this.totalItems = this.usersList().length;
+        this.currentPage = Math.min(
+          this.currentPage,
+          Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize))
+        );
+        this.saving = false;
+        this.closeDeleteModal();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
-  }
-
-  private finishDeleting(startTime: number): void {
-    const elapsed = Date.now() - startTime;
-    const minTime = 800;
-
-    const closeAndRefresh = () => {
-      this.saving = false;
-      this.closeDeleteModal();
-      this.isLoading.set(true);
-      setTimeout(() => this.isLoading.set(false), 1400);
-    };
-
-    if (elapsed < minTime) {
-      setTimeout(closeAndRefresh, minTime - elapsed);
-    } else {
-      closeAndRefresh();
-    }
   }
 }

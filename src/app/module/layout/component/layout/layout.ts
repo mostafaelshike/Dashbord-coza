@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Navside } from '../../../navside/component/navside/navside';
 import { SidebarToggleService } from '../../../../shared/sidebar-toggle.service';
@@ -10,10 +10,11 @@ import { SidebarToggleService } from '../../../../shared/sidebar-toggle.service'
   styleUrl: './layout.css',
 })
 export class Layout implements OnInit, OnDestroy {
-  isSideNavOpen: boolean = true;
-  isLogoutDialogOpen: boolean = false;
+  isSideNavOpen = true;
   mobileSidebarOpen = false;
   desktopHidden = false;
+  viewportWidth = signal(typeof window !== 'undefined' ? window.innerWidth : 1280);
+
   private toggleSubscription?: Subscription;
   private readonly sidebarWindowToggleHandler = () => this.toggleSidebarFromHeader();
 
@@ -22,12 +23,7 @@ export class Layout implements OnInit, OnDestroy {
   constructor(private sidebarToggle: SidebarToggleService) {}
 
   ngOnInit(): void {
-    this.sidebarToggle.setVisible(
-      window.innerWidth <= 767 ? false : (window.innerWidth <= 1024 ? false : !this.desktopHidden)
-    );
-    if (window.innerWidth > 767 && window.innerWidth <= 1024) {
-      this.desktopHidden = true;
-    }
+    this.syncViewportState();
     this.toggleSubscription = this.sidebarToggle.toggle$.subscribe(() => {
       this.toggleSidebarFromHeader();
     });
@@ -39,80 +35,68 @@ export class Layout implements OnInit, OnDestroy {
     window.removeEventListener('dashboard-sidebar-toggle', this.sidebarWindowToggleHandler);
   }
 
-  get headerRight(): string {
-    if (window.innerWidth <= 767) return '0';
-    if (this.desktopHidden) return '0';
-    return this.isSideNavOpen ? '240px' : '80px';
+  get isMobile(): boolean {
+    return this.viewportWidth() <= 767;
   }
 
-  get isMobile(): boolean {
-    return window.innerWidth <= 767;
+  get headerRight(): string {
+    if (this.isMobile) return '0px';
+    if (this.desktopHidden) return '0px';
+    return this.isSideNavOpen ? '260px' : '80px';
+  }
+
+  private syncViewportState(): void {
+    const width = window.innerWidth;
+    this.viewportWidth.set(width);
+
+    if (width <= 767) {
+      this.desktopHidden = false;
+      this.isSideNavOpen = false;
+      this.sidebarToggle.setVisible(this.mobileSidebarOpen);
+    } else if (width <= 1024) {
+      this.mobileSidebarOpen = false;
+      this.desktopHidden = false;
+      this.isSideNavOpen = false;
+      this.sidebarToggle.setVisible(true);
+    } else {
+      this.mobileSidebarOpen = false;
+      this.sidebarToggle.setVisible(!this.desktopHidden);
+    }
   }
 
   toggleSidebarFromHeader(): void {
-    if (window.innerWidth <= 767) {
+    const width = window.innerWidth;
+    if (width <= 767) {
       this.desktopHidden = false;
       if (this.sideNav) {
         this.sideNav.desktopHidden = false;
       }
-      this.mobileSidebarOpen = true;
-      this.sidebarToggle.setVisible(true);
-      return;
-    }
-
-    if (window.innerWidth <= 1024) {
-      if (this.desktopHidden) {
-        this.desktopHidden = false;
-        this.isSideNavOpen = true;
-        this.sideNav?.showDesktopSidebar();
-        this.sidebarToggle.setVisible(true);
-      } else {
-        this.desktopHidden = true;
-        this.isSideNavOpen = false;
-        this.sidebarToggle.setVisible(false);
-      }
+      this.mobileSidebarOpen = !this.mobileSidebarOpen;
+      this.sidebarToggle.setVisible(this.mobileSidebarOpen);
       return;
     }
 
     if (this.desktopHidden) {
       this.desktopHidden = false;
-      this.isSideNavOpen = true;
+      this.isSideNavOpen = width > 1024;
       this.sideNav?.showDesktopSidebar();
       this.sidebarToggle.setVisible(true);
-    } else {
-      this.desktopHidden = true;
-      this.isSideNavOpen = false;
-      this.sidebarToggle.setVisible(false);
+    } else if (this.sideNav) {
+      this.sideNav.toggleSidebar();
     }
   }
 
-  onToggleSideNav(isOpen: boolean): void {
+  onToggleSideNav(isExpanded: boolean): void {
     if (window.innerWidth <= 767) {
-      if (!isOpen) {
+      if (!isExpanded) {
         this.mobileSidebarOpen = false;
         this.sidebarToggle.setVisible(false);
       }
       return;
     }
 
-    this.isSideNavOpen = isOpen;
-    if (window.innerWidth <= 1024) {
-      this.desktopHidden = !isOpen;
-      this.sidebarToggle.setVisible(isOpen);
-    } else {
-      this.sidebarToggle.setVisible(!this.desktopHidden);
-    }
-  }
-
-  toggleMobileSidebar(): void {
-    if (!this.mobileSidebarOpen) {
-      this.desktopHidden = false;
-      this.mobileSidebarOpen = true;
-      this.sidebarToggle.setVisible(true);
-      return;
-    }
-
-    this.closeMobileSidebar();
+    this.isSideNavOpen = isExpanded;
+    this.sidebarToggle.setVisible(!this.desktopHidden);
   }
 
   closeMobileSidebar(): void {
@@ -122,29 +106,13 @@ export class Layout implements OnInit, OnDestroy {
 
   @HostListener('window:resize')
   onResize(): void {
-    if (window.innerWidth > 767) {
-      this.mobileSidebarOpen = false;
-      if (window.innerWidth <= 1024) {
-        this.desktopHidden = true;
-        this.sidebarToggle.setVisible(false);
-      } else {
-        this.sidebarToggle.setVisible(!this.desktopHidden);
-      }
-    } else {
-      this.desktopHidden = false;
-      this.sidebarToggle.setVisible(this.mobileSidebarOpen);
+    this.syncViewportState();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.mobileSidebarOpen) {
+      this.closeMobileSidebar();
     }
-  }
-
-  openLogoutDialog(): void {
-    this.isLogoutDialogOpen = true;
-  }
-
-  closeLogoutDialog(): void {
-    this.isLogoutDialogOpen = false;
-  }
-
-  confirmLogout(): void {
-    this.closeLogoutDialog();
   }
 }

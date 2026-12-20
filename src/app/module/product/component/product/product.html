@@ -1,295 +1,443 @@
-<div class="products-page" dir="rtl">
-  <app-header [pageTitle]="'إدارة كتالوج المنتجات (Products)'" [showBackBtn]="true"></app-header>
+<app-header [pageTitle]="'إدارة كتالوج المنتجات'" [showBackBtn]="true"></app-header>
 
-  <div class="content-container">
-
-    <div class="page-header-banner">
-      <div class="banner-info">
-        <span class="sub-title"><i class="bi bi-box-seam"></i> قاعدة البيانات / مستند Product Schema</span>
-        <h1>إدارة المنتجات والأسعار</h1>
-        <p>التحكم الكامل بالمنتجات، الأسعار، والمخزون المرتبط بقاعدة البيانات عبر <code>api/products</code>.</p>
+<div class="ds-page products-page" dir="rtl">
+  <div class="ds-container">
+    <!-- Banner -->
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow">
+          <i class="bi bi-box-seam"></i>
+          قاعدة البيانات / مستند Product Schema
+        </span>
+        <h2 class="ds-banner-title">إدارة المنتجات والأسعار</h2>
+        <p class="ds-banner-subtitle">
+          التحكم الكامل بالمنتجات، الأسعار، والمخزون المرتبط بقاعدة البيانات عبر <code>api/products</code>.
+        </p>
       </div>
 
-      <div class="banner-metrics">
-        <div class="metric-box">
-          <div class="icon-wrap"><i class="bi bi-tags"></i></div>
-          <div class="metric-data">
-            <span>إجمالي المنتجات</span>
-            <h3>{{ totalItems }}</h3>
-          </div>
-        </div>
-        <button class="btn-add-new" type="button" (click)="openAddModal()">
-          <i class="bi bi-plus-lg"></i> إضافة منتج جديد
+      <div class="ds-banner-actions">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="loadAll()" [disabled]="isLoading()">
+          <i class="bi bi-arrow-clockwise" [class.spin-icon]="isLoading()"></i>
+          <span>تحديث</span>
+        </button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="openAddModal()">
+          <i class="bi bi-plus-lg"></i>
+          <span>إضافة منتج جديد</span>
         </button>
       </div>
-    </div>
-
-    <div class="filter-toolbar">
-      <div class="search-input-group">
-        <i class="bi bi-search"></i>
-        <input
-          type="search"
-          [ngModel]="searchTerm()"
-          (ngModelChange)="onSearchChange($event)"
-          placeholder="بحث بالاسم، الوصف، أو القسم..."
-        />
-        @if (searchTerm()) {
-          <button type="button" class="clear-search" (click)="clearSearch()" title="مسح البحث">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        }
-      </div>
-
-      <div class="toolbar-actions">
-        <div class="sort-select-wrap">
-          <i class="bi bi-filter"></i>
-          <select
-            class="sort-select"
-            [ngModel]="filterSort()"
-            (ngModelChange)="onSortChange($event)"
-          >
-            <option value="newest">الأحدث</option>
-            <option value="oldest">الأقدم</option>
-          </select>
-        </div>
-      </div>
-    </div>
+    </section>
 
     @if (isLoading()) {
-      <div class="table-card-wrapper">
-        <table class="clean-table">
-          <thead>
-            <tr>
-              <th>صورة</th>
-              <th>اسم المنتج والوصف</th>
-              <th>القسم</th>
-              <th>الماركة (Brand)</th>
-              <th>السعر (ر.س)</th>
-              <th>حالة المخزون</th>
-              <th>المميزات</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-              <tr>
-                <td><div class="shimmer-box" style="width:44px;height:44px;border-radius:10px;"></div></td>
-                <td>
-                  <div class="shimmer-line medium"></div>
-                  <div class="shimmer-line short"></div>
-                </td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <app-skeleton-loader variant="stats" [count]="4"></app-skeleton-loader>
+      <app-skeleton-loader variant="table" [rows]="6" [cols]="7" [showAvatar]="true"></app-skeleton-loader>
+    } @else if (hasError()) {
+      <div class="ds-error-state">
+        <div class="ds-state-icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>تعذر تحميل المنتجات</h3>
+        <p>حدث خطأ أثناء جلب كتالوج المنتجات والأقسام. تأكد من الاتصال وحاول مرة أخرى.</p>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="loadAll()">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>إعادة المحاولة</span>
+        </button>
       </div>
     } @else {
+      <!-- KPI Grid -->
+      <section class="ds-stats-grid">
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">إجمالي المنتجات</span>
+            <strong class="ds-stat-card__value">{{ totalItems }}</strong>
+            <span class="ds-stat-card__meta">في الكتالوج الحالي</span>
+          </div>
+          <div class="ds-stat-card__icon"><i class="bi bi-box-seam-fill"></i></div>
+        </article>
 
-      @if (filteredProducts().length === 0) {
-        <div class="empty-state">
-          <i class="bi bi-inbox"></i>
-          <h3>لا توجد منتجات</h3>
-          <p>{{ searchTerm() ? 'لم يتم العثور على نتائج للبحث' : 'ابدأ بإضافة منتج جديد' }}</p>
-          @if (!searchTerm()) {
-            
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">متوفر وجاهز للشحن</span>
+            <strong class="ds-stat-card__value">{{ inStockCount() }}</strong>
+            <span class="ds-stat-card__meta">منتج متاح للبيع</span>
+          </div>
+          <div class="ds-stat-card__icon icon-success"><i class="bi bi-check-circle-fill"></i></div>
+        </article>
+
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">تنبيهات المخزون</span>
+            <strong class="ds-stat-card__value">{{ lowOrOutStockCount() }}</strong>
+            <span class="ds-stat-card__meta">منخفض أو غير متوفر</span>
+          </div>
+          <div class="ds-stat-card__icon icon-warn"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        </article>
+
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">منتجات أصلية 100%</span>
+            <strong class="ds-stat-card__value">{{ originalCount() }}</strong>
+            <span class="ds-stat-card__meta">بضمان الأصالة</span>
+          </div>
+          <div class="ds-stat-card__icon icon-info"><i class="bi bi-patch-check-fill"></i></div>
+        </article>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="ds-toolbar">
+        <div class="ds-toolbar-row">
+          <div class="ds-search-box">
+            <i class="bi bi-search"></i>
+            <input
+              type="search"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="بحث باسم المنتج، الوصف، القسم، أو الماركة..."
+            />
+            @if (searchTerm()) {
+              <button type="button" class="ds-clear-btn" (click)="clearSearch()" aria-label="مسح البحث">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            }
+          </div>
+
+          <div class="ds-toolbar-controls">
+            <div class="ds-select-pill">
+              <i class="bi bi-collection"></i>
+              <select
+                [ngModel]="selectedCategory()"
+                (ngModelChange)="onCategoryFilterChange($event)"
+                aria-label="تصفية حسب القسم"
+              >
+                <option value="all">كل الأقسام</option>
+                @for (cat of categories; track cat._id || cat.id) {
+                  <option [value]="cat._id || cat.id">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="ds-select-pill">
+              <i class="bi bi-tags"></i>
+              <select
+                [ngModel]="selectedBrand()"
+                (ngModelChange)="onBrandFilterChange($event)"
+                aria-label="تصفية حسب الماركة"
+              >
+                <option value="all">كل الماركات</option>
+                @for (b of brands; track b._id || b.id) {
+                  <option [value]="b._id || b.id">{{ b.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="ds-select-pill">
+              <i class="bi bi-box2"></i>
+              <select
+                [ngModel]="stockFilter()"
+                (ngModelChange)="onStockFilterChange($event)"
+                aria-label="تصفية حسب المخزون"
+              >
+                <option value="all">كل حالات المخزون</option>
+                <option value="متوفر — جاهز للشحن">متوفر — جاهز للشحن</option>
+                <option value="المخزون منخفض">المخزون منخفض</option>
+                <option value="غير متوفر">غير متوفر</option>
+              </select>
+            </div>
+
+            <div class="ds-select-pill">
+              <i class="bi bi-sort-down"></i>
+              <select
+                [ngModel]="filterSort()"
+                (ngModelChange)="onSortChange($event)"
+                aria-label="ترتيب المنتجات"
+              >
+                <option value="newest">الأحدث</option>
+                <option value="oldest">الأقدم</option>
+                <option value="priceDesc">الأعلى سعراً</option>
+                <option value="priceAsc">الأقل سعراً</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if (!filteredProducts().length) {
+        <div class="ds-empty-state">
+          <div class="ds-state-icon"><i class="bi bi-inbox"></i></div>
+          <h3>لا توجد منتجات مطابقة</h3>
+          <p>{{ searchTerm() || selectedCategory() !== 'all' || selectedBrand() !== 'all' || stockFilter() !== 'all' ? 'لم يتم العثور على منتجات بهذه المعايير.' : 'ابدأ بإضافة أول منتج لمتجرك الآن.' }}</p>
+          @if (searchTerm() || selectedCategory() !== 'all' || selectedBrand() !== 'all' || stockFilter() !== 'all') {
+            <button type="button" class="ds-btn ds-btn-secondary" (click)="clearAllFilters()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>إعادة ضبط الفلاتر</span>
+            </button>
+          } @else {
+            <button type="button" class="ds-btn ds-btn-primary" (click)="openAddModal()">
+              <i class="bi bi-plus-lg"></i>
+              <span>إضافة منتج جديد</span>
+            </button>
           }
         </div>
       } @else {
-        <div class="table-card-wrapper">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>صورة</th>
-                <th>اسم المنتج والوصف</th>
-                <th>القسم</th>
-                <th>الماركة (Brand)</th>
-                <th>السعر (ر.س)</th>
-                <th>حالة المخزون</th>
-                <th>المميزات</th>
-                <th>الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of pagedProducts">
-                <td>
-                  <img [src]="item.images?.[0]" class="tbl-product-img" alt="" />
-                </td>
-                <td>
-                  <div class="product-title-desc">
-                    <strong>{{ item.title }}</strong>
-                    <span>{{ item.description }}</span>
+        <div class="ds-table-card">
+          <div class="ds-desktop-table-wrap ds-table-scroll">
+            <table class="ds-table products-table">
+              <thead>
+                <tr>
+                  <th style="width: 30%;">المنتج</th>
+                  <th>القسم</th>
+                  <th>الماركة</th>
+                  <th>السعر</th>
+                  <th>المخزون</th>
+                  <th>الأصالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of pagedProducts; track item.id) {
+                  <tr>
+                    <td>
+                      <div class="product-cell">
+                        <div class="tbl-product-thumb">
+                          <i class="bi bi-image"></i>
+                          @if (item.images?.[0]) {
+                            <img [src]="item.images[0]" [alt]="item.title" (error)="hideBrokenImage($event)" />
+                          }
+                        </div>
+                        <div class="product-title-desc">
+                          <strong>{{ item.title }}</strong>
+                          <span>{{ item.description }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="ds-badge ds-badge--neutral">{{ item.category || '-' }}</span></td>
+                    <td><span class="ds-badge ds-badge--brand">{{ item.brand || '-' }}</span></td>
+                    <td><strong class="price-txt">{{ item.price | number }} ر.س</strong></td>
+                    <td>
+                      <span class="ds-badge" [ngClass]="stockBadgeClass(item.stockStatus)">
+                        {{ item.stockStatus }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (item.isOriginal) {
+                        <span class="ds-badge ds-badge--info">
+                          <i class="bi bi-patch-check-fill"></i> أصلي 100%
+                        </span>
+                      } @else {
+                        <span class="ds-badge ds-badge--neutral">عادي</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="ds-table-actions">
+                        <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button type="button" class="ds-icon-btn ds-icon-btn--danger" title="حذف" (click)="openDeleteModal(item)">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Responsive Mobile Cards -->
+          <div class="ds-mobile-list">
+            @for (item of pagedProducts; track item.id) {
+              <article class="ds-mobile-card">
+                <div class="mobile-prod-head">
+                  <div class="tbl-product-thumb">
+                    <i class="bi bi-image"></i>
+                    @if (item.images?.[0]) {
+                      <img [src]="item.images[0]" [alt]="item.title" (error)="hideBrokenImage($event)" />
+                    }
                   </div>
-                </td>
-                <td><span class="badge-category">{{ item.category }}</span></td>
-                <td><span class="badge-brand">{{ item.brand }}</span></td>
-                <td><strong class="price-txt">{{ item.price }} ر.س</strong></td>
-                <td>
-                  <span class="status-pill-stock">
-                    <i class="bi bi-dot"></i> {{ item.stockStatus }}
-                  </span>
-                </td>
-                <td>
-                  <span class="badge-feature" *ngIf="item.isOriginal">أصلي 100%</span>
-                </td>
-                <td>
-                  <div class="tbl-actions">
-                    <button type="button" title="تعديل" (click)="openEditModal(item)">
+                  <div class="mobile-prod-title">
+                    <strong>{{ item.title }}</strong>
+                    <span>{{ item.category || '-' }} • {{ item.brand || '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="mobile-prod-badges">
+                  <span class="ds-badge" [ngClass]="stockBadgeClass(item.stockStatus)">{{ item.stockStatus }}</span>
+                  @if (item.isOriginal) {
+                    <span class="ds-badge ds-badge--info">أصلي 100%</span>
+                  }
+                </div>
+
+                <div class="mobile-prod-foot">
+                  <strong class="price-txt">{{ item.price | number }} ر.س</strong>
+                  <div class="ds-table-actions">
+                    <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
                       <i class="bi bi-pencil"></i>
                     </button>
-                    <button type="button" title="حذف" class="delete" (click)="openDeleteModal(item)">
+                    <button type="button" class="ds-icon-btn ds-icon-btn--danger" title="حذف" (click)="openDeleteModal(item)">
                       <i class="bi bi-trash"></i>
                     </button>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </div>
+              </article>
+            }
+          </div>
         </div>
+
         <app-pagination
-          *ngIf="totalItems"
           [currentPage]="currentPage"
           [pageSize]="pageSize"
           [totalItems]="filteredProducts().length"
           (pageChange)="changePage($event)"
-          (pageSizeChange)="changePageSize($event)">
-        </app-pagination>
+          (pageSizeChange)="changePageSize($event)"
+        ></app-pagination>
       }
     }
   </div>
 </div>
 
-
-<div class="product-modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
-  <div class="product-modal" (click)="$event.stopPropagation()" dir="rtl">
-    <div class="product-modal-header">
-      <h2>{{ isEditMode ? 'تعديل المنتج' : 'إضافة منتج جديد' }}</h2>
-      <button type="button" class="product-modal-close" (click)="closeModal()" title="إغلاق">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <div class="product-modal-body">
-      <div class="product-form-grid">
-        <label>
-          اسم المنتج
-          <input type="text" [(ngModel)]="productForm.title" placeholder="أدخل اسم المنتج" />
-        </label>
-        <label>
-          السعر
-          <input type="number" min="0" [(ngModel)]="productForm.price" placeholder="0" />
-        </label>
-        <label class="full-width">
-          الوصف
-          <textarea rows="3" [(ngModel)]="productForm.description" placeholder="اكتب وصف المنتج"></textarea>
-        </label>
-        <label>
-          التصنيف
-          <select [(ngModel)]="productForm.category">
-            <option value="" disabled>اختر التصنيف</option>
-            <option *ngFor="let category of categories" [value]="category._id || category.id">
-              {{ category.name }}
-            </option>
-          </select>
-        </label>
-        <label>
-          البراند
-          <select [(ngModel)]="productForm.brand">
-            <option value="" disabled>اختر البراند</option>
-            <option *ngFor="let brand of brands" [value]="brand._id || brand.id">
-              {{ brand.name }}
-            </option>
-          </select>
-        </label>
-        <label>
-          حالة المخزون
-          <select [(ngModel)]="productForm.stockStatus">
-            <option>متوفر — جاهز للشحن</option>
-            <option>المخزون منخفض</option>
-            <option>غير متوفر</option>
-          </select>
-        </label>
-        <label>
-          سياسة الإرجاع
-          <input type="text" [(ngModel)]="productForm.returnPolicy" />
-        </label>
-        <label>
-          الضمان
-          <input type="text" [(ngModel)]="productForm.warranty" />
-        </label>
+<!-- Add / Edit Product Modal -->
+@if (isModalOpen) {
+  <div class="ds-modal-backdrop" (click)="closeModal()" role="presentation">
+    <div class="ds-modal ds-modal--lg" (click)="$event.stopPropagation()" dir="rtl" role="dialog" aria-modal="true">
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">{{ isEditMode ? 'تحديث بيانات المنتج' : 'كتالوج المنتجات' }}</span>
+          <h2>{{ isEditMode ? 'تعديل المنتج' : 'إضافة منتج جديد' }}</h2>
+        </div>
+        <button type="button" class="ds-modal-close" (click)="closeModal()" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
 
-      <label class="image-upload-label">
-        صور المنتج
-        <input type="file" accept="image/*" multiple (change)="onFilesSelected($event)" />
-        <small>يمكنك اختيار أكثر من صورة.{{ isEditMode ? ' (اختياري في التعديل)' : '' }}</small>
-      </label>
+      <div class="ds-modal-body">
+        <div class="ds-form-grid">
+          <label class="ds-field">
+            <span class="ds-label">اسم المنتج <span class="required">*</span></span>
+            <input type="text" class="ds-input" [(ngModel)]="productForm.title" placeholder="أدخل اسم المنتج" />
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">السعر <span class="required">*</span></span>
+            <input type="number" min="0" class="ds-input" [(ngModel)]="productForm.price" placeholder="0" />
+          </label>
+          <label class="ds-field ds-field--full">
+            <span class="ds-label">الوصف <span class="required">*</span></span>
+            <textarea rows="3" class="ds-textarea" [(ngModel)]="productForm.description" placeholder="اكتب وصف المنتج التفصيلي"></textarea>
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">التصنيف <span class="required">*</span></span>
+            <select class="ds-select" [(ngModel)]="productForm.category">
+              <option value="" disabled>اختر التصنيف</option>
+              @for (category of categories; track category._id || category.id) {
+                <option [value]="category._id || category.id">{{ category.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">البراند <span class="required">*</span></span>
+            <select class="ds-select" [(ngModel)]="productForm.brand">
+              <option value="" disabled>اختر البراند</option>
+              @for (brand of brands; track brand._id || brand.id) {
+                <option [value]="brand._id || brand.id">{{ brand.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">حالة المخزون</span>
+            <select class="ds-select" [(ngModel)]="productForm.stockStatus">
+              <option>متوفر — جاهز للشحن</option>
+              <option>المخزون منخفض</option>
+              <option>غير متوفر</option>
+            </select>
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">سياسة الإرجاع</span>
+            <input type="text" class="ds-input" [(ngModel)]="productForm.returnPolicy" />
+          </label>
+          <label class="ds-field ds-field--full">
+            <span class="ds-label">الضمان</span>
+            <input type="text" class="ds-input" [(ngModel)]="productForm.warranty" />
+          </label>
+        </div>
 
-      <div class="product-previews" *ngIf="imagePreviews.length">
-        <div class="product-preview" *ngFor="let preview of imagePreviews; let imageIndex = index">
-          <img *ngIf="preview.src" [src]="preview.src" alt="معاينة صورة المنتج" />
-          <button
-            type="button"
-            class="remove-product-image"
-            (click)="removeImage(imageIndex)"
-            title="حذف الصورة"
-            aria-label="حذف الصورة"
-          >
-            <i class="bi bi-trash3-fill"></i>
-          </button>
+        <div class="upload-section">
+          <label class="image-upload-label">
+            <span class="ds-label">صور المنتج <span class="required">*</span></span>
+            <input type="file" accept="image/*" multiple (change)="onFilesSelected($event)" />
+            <small class="ds-field-hint">يمكنك اختيار أكثر من صورة.{{ isEditMode ? ' (اختياري في التعديل)' : '' }}</small>
+          </label>
+
+          @if (imagePreviews.length) {
+            <div class="product-previews">
+              @for (preview of imagePreviews; track $index; let imageIndex = $index) {
+                <div class="product-preview">
+                  @if (preview.src) {
+                    <img [src]="preview.src" alt="معاينة صورة المنتج" />
+                  }
+                  <button
+                    type="button"
+                    class="remove-product-image"
+                    (click)="removeImage(imageIndex)"
+                    title="حذف الصورة"
+                    aria-label="حذف الصورة"
+                  >
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          <label class="original-checkbox">
+            <input type="checkbox" [(ngModel)]="productForm.isOriginal" />
+            <span>المنتج أصلي 100%</span>
+          </label>
         </div>
       </div>
 
-      <label class="original-checkbox">
-        <input type="checkbox" [(ngModel)]="productForm.isOriginal" />
-        المنتج أصلي 100%
-      </label>
-    </div>
-
-    <div class="product-modal-footer">
-      <button type="button" class="product-cancel" (click)="closeModal()">إلغاء</button>
-      <button type="button" class="product-save" (click)="saveProduct()" [disabled]="saving">
-        @if (saving) {
-          <span class="spinner"></span>
-        }
-        <i class="bi bi-check2-lg"></i>
-        {{ isEditMode ? 'تعديل المنتج' : 'حفظ المنتج' }}
-      </button>
-    </div>
-  </div>
-</div>
-
-
-<div class="product-modal-overlay" *ngIf="isDeleteModalOpen" (click)="closeDeleteModal()">
-  <div class="product-modal delete-confirm-modal" (click)="$event.stopPropagation()" dir="rtl">
-    <div class="product-modal-header">
-      <h2>تأكيد الحذف</h2>
-      <button type="button" class="product-modal-close" (click)="closeDeleteModal()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-    <div class="product-modal-body" style="text-align: center;">
-      <div class="warning-icon-box">
-        <i class="bi bi-exclamation-triangle-fill"></i>
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="closeModal()">إلغاء</button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="saveProduct()" [disabled]="saving">
+          @if (saving) {
+            <span class="ds-btn-spinner"></span>
+          } @else {
+            <i class="bi bi-check2-lg"></i>
+          }
+          <span>{{ isEditMode ? 'حفظ التعديلات' : 'حفظ المنتج' }}</span>
+        </button>
       </div>
-      <p class="confirm-text">
-        هل أنت متأكد من حذف المنتج<br />
-        <strong>{{ productToDelete?.title }}</strong>؟
-      </p>
-    </div>
-    <div class="product-modal-footer">
-      <button type="button" class="product-cancel" (click)="closeDeleteModal()">إلغاء</button>
-      <button type="button" class="product-delete-confirm" (click)="confirmDelete()" [disabled]="saving">
-        @if (saving) {
-          <span class="spinner"></span>
-        }
-        <i class="bi bi-trash"></i> حذف المنتج
-      </button>
     </div>
   </div>
-</div>
+}
+
+<!-- Delete Modal -->
+@if (isDeleteModalOpen) {
+  <div class="ds-modal-backdrop" (click)="closeDeleteModal()" role="presentation">
+    <div class="ds-modal ds-modal--sm" (click)="$event.stopPropagation()" dir="rtl" role="alertdialog" aria-modal="true">
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">إجراء نهائي</span>
+          <h2>تأكيد الحذف</h2>
+        </div>
+        <button type="button" class="ds-modal-close" (click)="closeDeleteModal()" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="ds-modal-body ds-confirm-body">
+        <div class="ds-confirm-icon ds-confirm-icon--danger">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <p class="ds-confirm-text">هل أنت متأكد من حذف المنتج</p>
+        <div class="ds-confirm-highlight">{{ productToDelete?.title }}</div>
+        <p class="ds-confirm-text" style="font-size: 12px;">لا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDeleteModal()">إلغاء</button>
+        <button type="button" class="ds-btn ds-btn-danger" (click)="confirmDelete()" [disabled]="saving">
+          @if (saving) {
+            <span class="ds-btn-spinner"></span>
+          } @else {
+            <i class="bi bi-trash"></i>
+          }
+          <span>حذف المنتج</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

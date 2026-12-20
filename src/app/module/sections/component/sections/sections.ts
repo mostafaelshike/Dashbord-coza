@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { CategoryApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 
@@ -11,6 +11,7 @@ import { NotificationService } from '../../../../core/services/notifaction';
 export class Sections implements OnInit {
   isTableView = false;
   searchTerm = signal('');
+  sortBy = signal<'default' | 'name' | 'productsDesc'>('default');
   isModalOpen = false;
   isEditing = false;
   editingId: string | null = null;
@@ -18,6 +19,7 @@ export class Sections implements OnInit {
   imagePreview: string | null = null;
   saving = false;
   isLoading = signal(false);
+  hasError = signal(false);
   categoryForm = { name: '' };
   sectionsList = signal<any[]>([]);
   currentPage = 1;
@@ -28,9 +30,17 @@ export class Sections implements OnInit {
   categoryToDelete: any = null;
   isDeleting = false;
 
+  totalProductsInSections = computed(() =>
+    this.sectionsList().reduce((sum, s) => sum + Number(s.productsCount || 0), 0)
+  );
+  withImageCount = computed(() =>
+    this.sectionsList().filter((s) => !!s.img).length
+  );
+
   constructor(
     private categories: CategoryApi,
-    private notifications: NotificationService
+    private notifications: NotificationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -47,20 +57,29 @@ export class Sections implements OnInit {
     this.currentPage = 1;
   }
 
+  onSortChange(value: string): void {
+    this.sortBy.set(value as 'default' | 'name' | 'productsDesc');
+    this.currentPage = 1;
+  }
+
   load(): void {
     this.isLoading.set(true);
-    const startTime = Date.now();
+    this.hasError.set(false);
 
     this.categories.listAll().subscribe({
       next: (rows: any) => {
         const dataArray = Array.isArray(rows) ? rows : [];
         this.sectionsList.set(dataArray.map((row: any) => this.mapCategory(row)));
         this.totalItems = dataArray.length;
-        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredSections.length / this.pageSize)));
-        this.ensureMinLoadingTime(startTime);
+        this.currentPage = Math.min(
+          this.currentPage,
+          Math.max(1, Math.ceil(this.filteredSections.length / this.pageSize))
+        );
+        this.isLoading.set(false);
       },
       error: () => {
-        this.ensureMinLoadingTime(startTime);
+        this.hasError.set(true);
+        this.isLoading.set(false);
       },
     });
   }
@@ -76,9 +95,17 @@ export class Sections implements OnInit {
 
   get filteredSections(): any[] {
     const term = this.searchTerm().trim().toLowerCase();
-    return this.sectionsList().filter((section) =>
-      !term || `${section.title} ${section.slug} ${section.id}`.toLowerCase().includes(term)
+    const list = this.sectionsList().filter(
+      (section) => !term || `${section.title} ${section.slug} ${section.id}`.toLowerCase().includes(term)
     );
+
+    if (this.sortBy() === 'name') {
+      return [...list].sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar'));
+    }
+    if (this.sortBy() === 'productsDesc') {
+      return [...list].sort((a, b) => Number(b.productsCount || 0) - Number(a.productsCount || 0));
+    }
+    return list;
   }
 
   get pagedSections(): any[] {
@@ -86,21 +113,12 @@ export class Sections implements OnInit {
     return this.filteredSections.slice(start, start + this.pageSize);
   }
 
-  private ensureMinLoadingTime(startTime: number, minTime = 2000): void {
-    const elapsed = Date.now() - startTime;
-    if (elapsed < minTime) {
-      setTimeout(() => this.isLoading.set(false), minTime - elapsed);
-    } else {
-      this.isLoading.set(false);
-    }
-  }
-
   mapCategory(row: any) {
     return {
       id: row._id || row.id,
       title: row.name,
       slug: row.name,
-      desc: row.description || 'قسم في المتجر',
+      desc: row.description || 'قسم رئيسي في المتجر',
       productsCount: row.productsCount || 0,
       status: 'نشط',
       img: row.image,
@@ -133,6 +151,15 @@ export class Sections implements OnInit {
     this.isModalOpen = false;
   }
 
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isDeleteModalOpen) {
+      this.closeDeleteModal();
+    } else if (this.isModalOpen) {
+      this.closeModal();
+    }
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -145,11 +172,13 @@ export class Sections implements OnInit {
     const reader = new FileReader();
     reader.onload = () => {
       this.imagePreview = typeof reader.result === 'string' ? reader.result : null;
+      this.cdr.markForCheck();
     };
     reader.onerror = () => {
       this.selectedFile = null;
       this.imagePreview = null;
       this.notifications.show('تعذر تحميل معاينة الصورة', 'error');
+      this.cdr.markForCheck();
     };
     reader.readAsDataURL(file);
     input.value = '';
@@ -160,15 +189,23 @@ export class Sections implements OnInit {
     this.imagePreview = null;
   }
 
+  hideBrokenImage(event: Event): void {
+    const image = event.currentTarget;
+    if (image instanceof HTMLImageElement) image.style.display = 'none';
+  }
+
   saveCategory(): void {
-    if (!this.categoryForm.name?.trim() || this.saving) return;
+    if (!this.categoryForm.name?.trim()) {
+      this.notifications.show('يرجى كتابة اسم القسم قبل الحفظ', 'warning');
+      return;
+    }
+    if (this.saving) return;
     if (!this.imagePreview) {
       this.notifications.show('يرجى اختيار صورة للقسم قبل الحفظ', 'warning');
       return;
     }
 
     this.saving = true;
-    const startTime = Date.now();
 
     const formData = new FormData();
     formData.append('name', this.categoryForm.name.trim());
@@ -181,15 +218,16 @@ export class Sections implements OnInit {
         next: (updated: any) => {
           this.sectionsList.update((list) =>
             list.map((item) =>
-              item.id === this.editingId
-                ? this.mapCategory(updated.data || updated)
-                : item
+              item.id === this.editingId ? this.mapCategory(updated.data || updated) : item
             )
           );
-          this.finishSaving(startTime);
+          this.saving = false;
+          this.closeModal();
+          this.cdr.markForCheck();
         },
         error: () => {
           this.saving = false;
+          this.cdr.markForCheck();
         },
       });
     } else {
@@ -198,34 +236,15 @@ export class Sections implements OnInit {
           this.sectionsList.update((list) => [this.mapCategory(created.data || created), ...list]);
           this.totalItems = this.sectionsList().length;
           this.currentPage = 1;
-          this.finishSaving(startTime);
+          this.saving = false;
+          this.closeModal();
+          this.cdr.markForCheck();
         },
         error: () => {
           this.saving = false;
+          this.cdr.markForCheck();
         },
       });
-    }
-  }
-
-  private finishSaving(startTime: number): void {
-    const elapsed = Date.now() - startTime;
-    const minTime = 800;
-
-    const closeAndShowLoading = () => {
-      this.saving = false;
-      this.closeModal();
-
-      this.isLoading.set(true);
-
-      setTimeout(() => {
-        this.isLoading.set(false);
-      }, 1400);
-    };
-
-    if (elapsed < minTime) {
-      setTimeout(closeAndShowLoading, minTime - elapsed);
-    } else {
-      closeAndShowLoading();
     }
   }
 
@@ -243,47 +262,24 @@ export class Sections implements OnInit {
     if (!this.categoryToDelete?.id || this.isDeleting) return;
 
     this.isDeleting = true;
-    const startTime = Date.now();
     const categoryId = this.categoryToDelete.id;
 
     this.categories.delete(categoryId).subscribe({
       next: () => {
-        this.sectionsList.update((list) =>
-          list.filter((item) => item.id !== categoryId)
+        this.sectionsList.update((list) => list.filter((item) => item.id !== categoryId));
+        this.totalItems = this.sectionsList().length;
+        this.currentPage = Math.min(
+          this.currentPage,
+          Math.max(1, Math.ceil(this.filteredSections.length / this.pageSize))
         );
-        this.totalItems = Math.max(0, this.totalItems - 1);
-        if (this.sectionsList().length === 0 && this.currentPage > 1) {
-          this.currentPage -= 1;
-        }
-        this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.filteredSections.length / this.pageSize)));
-        this.finishDeleting(startTime);
+        this.isDeleting = false;
+        this.closeDeleteModal();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.isDeleting = false;
+        this.cdr.markForCheck();
       },
     });
   }
-
-  private finishDeleting(startTime: number): void {
-    const elapsed = Date.now() - startTime;
-    const minTime = 800;
-
-    const closeAndShowLoading = () => {
-      this.isDeleting = false;
-      this.closeDeleteModal();
-
-      this.isLoading.set(true);
-
-      setTimeout(() => {
-        this.isLoading.set(false);
-      }, 1400);
-    };
-
-    if (elapsed < minTime) {
-      setTimeout(closeAndShowLoading, minTime - elapsed);
-    } else {
-      closeAndShowLoading();
-    }
-  }
-
 }

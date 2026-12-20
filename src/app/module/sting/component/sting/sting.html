@@ -1,134 +1,240 @@
-<div class="settings-page" dir="rtl">
-  
-  <app-header [pageTitle]="'إعدادات النظام والمتجر (Settings)'" [showBackBtn]="true"></app-header>
+<app-header [pageTitle]="'إعدادات النظام والملف الشخصي'" [showBackBtn]="true"></app-header>
 
-  <div class="content-container">
-    
-    
-    <div class="page-header-banner">
-      <div class="banner-info">
-        <span class="sub-title"><i class="bi bi-gear-fill"></i> لوحة التحكم / إعدادات النظام</span>
-        <h1>إعدادات المتجر والتفضيلات العامة</h1>
-        <p>إدارة بيانات المتجر الأساسية، إعدادات الأمان، وتفضيلات الإشعارات والتنبيهات.</p>
+<div class="ds-page settings-page" dir="rtl">
+  <div class="ds-container">
+    <!-- Banner -->
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow">
+          <i class="bi bi-gear-fill"></i>
+          لوحة التحكم / إعدادات النظام
+        </span>
+        <h2 class="ds-banner-title">إعدادات المتجر والتفضيلات العامة</h2>
+        <p class="ds-banner-subtitle">
+          إدارة بيانات المتجر الأساسية، الملف الشخصي للمشرف، إعدادات الأمان، وتفضيلات الإشعارات.
+        </p>
       </div>
-      <button class="btn-save" (click)="saveSettings()">
-        <i class="bi bi-check2-lg"></i> حفظ التغييرات
-      </button>
-    </div>
 
-    
+      <div class="ds-banner-actions">
+        <button type="button" class="ds-btn ds-btn-primary" (click)="saveSettings()" [disabled]="saving()">
+          @if (saving()) {
+            <span class="ds-btn-spinner"></span>
+            <span>جاري الحفظ...</span>
+          } @else {
+            <i class="bi bi-check2-lg"></i>
+            <span>حفظ التغييرات</span>
+          }
+        </button>
+      </div>
+    </section>
+
     <div class="settings-layout">
-      
-      
-      <div class="settings-sidebar">
-        <button [class.active]="activeTab === 'general'" (click)="switchTab('general')">
-          <i class="bi bi-shop"></i> إعدادات المتجر العامة
-        </button>
-        <button [class.active]="activeTab === 'profile'" (click)="switchTab('profile')">
-          <i class="bi bi-person-badge"></i> الملف الشخصي للمشرف
-        </button>
-        <button [class.active]="activeTab === 'security'" (click)="switchTab('security')">
-          <i class="bi bi-shield-lock"></i> الأمان وكلمة المرور
-        </button>
-        <button [class.active]="activeTab === 'notifications'" (click)="switchTab('notifications')">
-          <i class="bi bi-bell"></i> التنبيهات والإشعارات
-        </button>
-      </div>
-
-      
-      <div class="settings-content-card">
-        
-        
-        <div class="settings-section" *ngIf="activeTab === 'general'">
-          <h3>إعدادات المتجر الأساسية</h3>
-          <p class="section-desc">هذه البيانات تظهر للعملاء في واجهة المتجر والفواتير الرسمية.</p>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label>اسم المتجر</label>
-              <input type="text" [(ngModel)]="settingsData.storeName">
-            </div>
-            <div class="form-group">
-              <label>البريد الإلكتروني الرسمي</label>
-              <input type="email" [(ngModel)]="settingsData.storeEmail">
-            </div>
-            <div class="form-group">
-              <label>رقم هاتف الدعم الفني</label>
-              <input type="text" [(ngModel)]="settingsData.storePhone">
-            </div>
-            <div class="form-group">
-              <label>العملة الافتراضية</label>
-              <select [(ngModel)]="settingsData.currency">
-                <option>د.ع (دينار عراقي)</option>
-                <option>ر.س (ريال سعودي)</option>
-                <option>$ (دولار أمريكي)</option>
-              </select>
-            </div>
+      <!-- Sidebar & Admin Profile Summary -->
+      <aside class="settings-sidebar-wrap">
+        <div class="admin-summary-card">
+          <div class="admin-avatar">{{ profileData.name.charAt(0) || 'م' }}</div>
+          <div class="admin-summary-info">
+            <strong>{{ profileData.name }}</strong>
+            <span>{{ profileData.email }}</span>
+            <span class="ds-badge ds-badge--brand">
+              <i class="bi bi-shield-check"></i>
+              {{ profileData.role === 'admin' ? 'مدير النظام' : 'مشرف' }}
+            </span>
           </div>
         </div>
 
-        
-        <div class="settings-section" *ngIf="activeTab === 'profile'">
-          <h3>الملف الشخصي للمشرف (Admin Profile)</h3>
-          <p class="section-desc">تحديث بيانات حساب المشرف المسؤول عن إدارة النظام.</p>
+        <nav class="settings-sidebar" aria-label="أقسام الإعدادات">
+          <button type="button" [class.active]="activeTab === 'general'" (click)="switchTab('general')">
+            <i class="bi bi-shop"></i>
+            <span>إعدادات المتجر العامة</span>
+          </button>
+          <button type="button" [class.active]="activeTab === 'profile'" (click)="switchTab('profile')">
+            <i class="bi bi-person-badge"></i>
+            <span>الملف الشخصي للمشرف</span>
+          </button>
+          <button type="button" [class.active]="activeTab === 'security'" (click)="switchTab('security')">
+            <i class="bi bi-shield-lock"></i>
+            <span>الأمان وكلمة المرور</span>
+          </button>
+          <button type="button" [class.active]="activeTab === 'notifications'" (click)="switchTab('notifications')">
+            <i class="bi bi-bell"></i>
+            <span>التنبيهات والإشعارات</span>
+          </button>
+        </nav>
+      </aside>
 
-          <div class="form-grid">
-            <div class="form-group">
-              <label>اسم المشرف الكامل</label>
-              <input type="text" value="عمر فاروق الشمري">
+      <!-- Settings Tab Content -->
+      <section class="settings-content-card">
+        @if (activeTab === 'general') {
+          <div class="settings-section">
+            <div class="section-header">
+              <h3>إعدادات المتجر الأساسية</h3>
+              <p class="section-desc">هذه البيانات تظهر للعملاء في واجهة المتجر والفواتير الرسمية.</p>
             </div>
-            <div class="form-group">
-              <label>البريد الإلكتروني الإداري</label>
-              <input type="email" value="admin@zeer-store.com">
+
+            <div class="ds-form-grid">
+              <label class="ds-field">
+                <span class="ds-label">اسم المتجر</span>
+                <input type="text" class="ds-input" [(ngModel)]="settingsData.storeName" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">البريد الإلكتروني الرسمي</span>
+                <input type="email" class="ds-input" [(ngModel)]="settingsData.storeEmail" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">رقم هاتف الدعم الفني</span>
+                <input type="text" class="ds-input" [(ngModel)]="settingsData.storePhone" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">العملة الافتراضية</span>
+                <select class="ds-select" [(ngModel)]="settingsData.currency">
+                  <option>د.ع (دينار عراقي)</option>
+                  <option>ر.س (ريال سعودي)</option>
+                  <option>$ (دولار أمريكي)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="setting-toggle-row">
+              <div>
+                <strong>وضع الصيانة المؤقت</strong>
+                <span>إظهار رسالة صيانة للزوار مع إبقاء لوحة التحكم متاحة للإدارة</span>
+              </div>
+              <label class="ds-switch">
+                <input type="checkbox" [(ngModel)]="settingsData.maintenanceMode" />
+                <span class="ds-switch-slider"></span>
+              </label>
             </div>
           </div>
-        </div>
-
-        
-        <div class="settings-section" *ngIf="activeTab === 'security'">
-          <h3>الأمان وتغيير كلمة المرور</h3>
-          <p class="section-desc">احرص على استخدام كلمة مرور قوية تحتوي على حروف وأرقام.</p>
-
-          <div class="form-grid single-col">
-            <div class="form-group">
-              <label>كلمة المرور الحالية</label>
-              <input type="password" placeholder="••••••••••••">
+        } @else if (activeTab === 'profile') {
+          <div class="settings-section">
+            <div class="section-header">
+              <h3>الملف الشخصي للمشرف</h3>
+              <p class="section-desc">مراجعة وتحديث بيانات حساب المشرف المسؤول عن إدارة النظام.</p>
             </div>
-            <div class="form-group">
-              <label>كلمة المرور الجديدة</label>
-              <input type="password" placeholder="••••••••••••">
-            </div>
-            <div class="form-group">
-              <label>تأكيد كلمة المرور الجديدة</label>
-              <input type="password" placeholder="••••••••••••">
+
+            <div class="ds-form-grid">
+              <label class="ds-field">
+                <span class="ds-label">اسم المشرف الكامل</span>
+                <input type="text" class="ds-input" [(ngModel)]="profileData.name" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">البريد الإلكتروني الإداري</span>
+                <input type="email" class="ds-input" [(ngModel)]="profileData.email" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">رقم الهاتف</span>
+                <input type="text" class="ds-input" [(ngModel)]="profileData.phone" />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">الدور الوظيفي</span>
+                <input
+                  type="text"
+                  class="ds-input"
+                  [value]="profileData.role === 'admin' ? 'مدير النظام (Admin)' : 'مشرف'"
+                  readonly
+                />
+              </label>
             </div>
           </div>
-        </div>
+        } @else if (activeTab === 'security') {
+          <div class="settings-section">
+            <div class="section-header">
+              <h3>الأمان وتغيير كلمة المرور</h3>
+              <p class="section-desc">احرص على استخدام كلمة مرور قوية تحتوي على حروف وأرقام.</p>
+            </div>
 
-        
-        <div class="settings-section" *ngIf="activeTab === 'notifications'">
-          <h3>تفضيلات التنبيهات والإشعارات</h3>
-          <p class="section-desc">اختر الطريقة التي تفضل تلقي التنبيهات بها عند حدوث طلبات جديدة.</p>
+            <div class="ds-form-grid ds-form-grid--single" style="max-width: 480px;">
+              <label class="ds-field">
+                <span class="ds-label">كلمة المرور الحالية</span>
+                <div class="pass-input-wrap">
+                  <input
+                    [type]="showCurrentPass ? 'text' : 'password'"
+                    class="ds-input"
+                    [(ngModel)]="securityForm.currentPassword"
+                    placeholder="••••••••••••"
+                  />
+                  <button type="button" class="pass-eye" (click)="showCurrentPass = !showCurrentPass" aria-label="إظهار/إخفاء">
+                    <i class="bi" [ngClass]="showCurrentPass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+              </label>
 
-          <div class="checkbox-list">
-            <label class="checkbox-item">
-              <input type="checkbox" [(ngModel)]="settingsData.orderNotifications">
-              <span>تنبيهات الطلبات الجديدة داخل لوحة التحكم</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" [(ngModel)]="settingsData.emailAlerts">
-              <span>إرسال ملخص البريد الإلكتروني اليومي للمبيعات</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" [(ngModel)]="settingsData.smsNotifications">
-              <span>تنبيهات الرسائل النصية القصيرة (SMS) للحالات الحرجة</span>
-            </label>
+              <label class="ds-field">
+                <span class="ds-label">كلمة المرور الجديدة</span>
+                <div class="pass-input-wrap">
+                  <input
+                    [type]="showNewPass ? 'text' : 'password'"
+                    class="ds-input"
+                    [(ngModel)]="securityForm.newPassword"
+                    placeholder="••••••••••••"
+                  />
+                  <button type="button" class="pass-eye" (click)="showNewPass = !showNewPass" aria-label="إظهار/إخفاء">
+                    <i class="bi" [ngClass]="showNewPass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+              </label>
+
+              <label class="ds-field">
+                <span class="ds-label">تأكيد كلمة المرور الجديدة</span>
+                <div class="pass-input-wrap">
+                  <input
+                    [type]="showConfirmPass ? 'text' : 'password'"
+                    class="ds-input"
+                    [(ngModel)]="securityForm.confirmPassword"
+                    placeholder="••••••••••••"
+                  />
+                  <button type="button" class="pass-eye" (click)="showConfirmPass = !showConfirmPass" aria-label="إظهار/إخفاء">
+                    <i class="bi" [ngClass]="showConfirmPass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+              </label>
+            </div>
           </div>
-        </div>
+        } @else if (activeTab === 'notifications') {
+          <div class="settings-section">
+            <div class="section-header">
+              <h3>تفضيلات التنبيهات والإشعارات</h3>
+              <p class="section-desc">اختر الطريقة التي تفضل تلقي التنبيهات بها عند حدوث طلبات جديدة.</p>
+            </div>
 
-      </div>
+            <div class="toggle-list">
+              <div class="setting-toggle-row">
+                <div>
+                  <strong>تنبيهات الطلبات الجديدة داخل لوحة التحكم</strong>
+                  <span>عرض إشعار فوري عند تسجيل أي طلب جديد من العملاء</span>
+                </div>
+                <label class="ds-switch">
+                  <input type="checkbox" [(ngModel)]="settingsData.orderNotifications" />
+                  <span class="ds-switch-slider"></span>
+                </label>
+              </div>
 
+              <div class="setting-toggle-row">
+                <div>
+                  <strong>ملخص البريد الإلكتروني اليومي للمبيعات</strong>
+                  <span>إرسال تقرير يومي بأهم الأرقام والطلبات في نهاية اليوم</span>
+                </div>
+                <label class="ds-switch">
+                  <input type="checkbox" [(ngModel)]="settingsData.emailAlerts" />
+                  <span class="ds-switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-toggle-row">
+                <div>
+                  <strong>تنبيهات الرسائل النصية (SMS) للحالات الحرجة</strong>
+                  <span>إشعارات فورية عبر الرسائل عند نفاد المخزون أو إلغاء الطلبات</span>
+                </div>
+                <label class="ds-switch">
+                  <input type="checkbox" [(ngModel)]="settingsData.smsNotifications" />
+                  <span class="ds-switch-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
     </div>
-
   </div>
 </div>

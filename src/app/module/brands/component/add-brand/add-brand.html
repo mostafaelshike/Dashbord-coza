@@ -1,66 +1,61 @@
-<div class="add-brand-page" dir="rtl">
-  
-  <app-header [pageTitle]="isEditMode ? 'تعديل بيانات الماركة' : 'إضافة ماركة تجارية جديدة'" [showBackBtn]="true"></app-header>
+<app-header [pageTitle]="isEditMode ? 'تعديل بيانات الماركة' : 'إضافة ماركة تجارية جديدة'" [showBackBtn]="true"></app-header>
 
-  <div class="content-container">
-    
-    
-    <div class="page-header-banner">
-      <div class="banner-info">
-        <span class="sub-title"><i class="bi bi-tag-fill"></i> قاعدة البيانات / Brand Schema</span>
-        <h1>{{ isEditMode ? 'تعديل الماركة الحالية' : 'إضافة براند تجاري جديد' }}</h1>
-        <p>إدخال بيانات الماركة المتوافقة مع <code>api/brands</code> (الاسم، شعار الماركة، وعدد المنتجات المرتبطة).</p>
+<div class="ds-page add-brand-page" dir="rtl">
+  <div class="ds-container" style="max-width: 860px;">
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow"><i class="bi bi-tag-fill"></i> قاعدة البيانات / Brand Schema</span>
+        <h2 class="ds-banner-title">{{ isEditMode ? 'تعديل الماركة الحالية' : 'إضافة براند تجاري جديد' }}</h2>
+        <p class="ds-banner-subtitle">إدخال بيانات الماركة المتوافقة مع <code>api/brands</code> (الاسم، الشعار، وعدد المنتجات).</p>
       </div>
 
-      <div class="banner-actions">
-        <button class="btn-cancel">إلغاء</button>
-        <button class="btn-save" (click)="saveBrand()">
-          <i class="bi bi-check2-lg"></i> {{ isEditMode ? 'حفظ التعديلات' : 'حفظ الماركة' }}
+      <div class="ds-banner-actions">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="cancel()">إلغاء</button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="saveBrand()" [disabled]="saving">
+          @if (saving) {
+            <span class="ds-btn-spinner"></span>
+          } @else {
+            <i class="bi bi-check2-lg"></i>
+          }
+          <span>{{ isEditMode ? 'حفظ التعديلات' : 'حفظ الماركة' }}</span>
         </button>
       </div>
-    </div>
+    </section>
 
-    
     <div class="form-card-wrapper">
       <div class="form-section-title">
         <i class="bi bi-info-circle"></i>
         <span>البيانات الأساسية للبراند</span>
       </div>
 
-      <div class="form-grid">
-        
-        
-        <div class="form-group">
-          <label>اسم الماركة (Name) <span class="required">*</span></label>
-          <input type="text" [(ngModel)]="brandForm.name" placeholder="مثال: L'Oréal Professionnel أو زير كوليكشن">
-          <span class="input-hint">يجب أن يكون الاسم فريداً (Unique) وغير مكرر في قاعدة البيانات.</span>
-        </div>
+      <div class="ds-form-grid ds-form-grid--single">
+        <label class="ds-field">
+          <span class="ds-label">اسم الماركة <span class="required">*</span></span>
+          <input type="text" class="ds-input" [(ngModel)]="brandForm.name" placeholder="مثال: L'Oréal Professionnel أو زُبين كوليكشن" />
+          <span class="ds-field-hint">يجب أن يكون الاسم فريداً وغير مكرر في قاعدة البيانات.</span>
+        </label>
 
-        
-        <div class="form-group">
-          <label>ملف شعار الماركة <span class="required">*</span></label>
-          <input type="file" (change)="onFileSelected($event)" accept="image/*">
-          <span class="input-hint">اختر صورة من جهازك بصيغة مناسبة.</span>
-        </div>
+        <label class="ds-field">
+          <span class="ds-label">ملف شعار الماركة <span class="required">*</span></span>
+          <input type="file" class="file-input" (change)="onFileSelected($event)" accept="image/*" />
+          <span class="ds-field-hint">اختر صورة واضحة من جهازك.</span>
+        </label>
 
-        
-        <div class="form-group">
-          <label>عدد المنتجات المرتبطة (Products Count)</label>
-          <input type="number" [(ngModel)]="brandForm.productsCount" placeholder="0">
-          <span class="input-hint">القيمة الافتراضية تبدأ بـ 0 وتتحدث تلقائياً مع المخزون.</span>
-        </div>
-
+        <label class="ds-field">
+          <span class="ds-label">عدد المنتجات المرتبطة</span>
+          <input type="number" min="0" class="ds-input" [(ngModel)]="brandForm.productsCount" placeholder="0" />
+          <span class="ds-field-hint">القيمة الافتراضية 0 وتتحدث تلقائياً مع المخزون.</span>
+        </label>
       </div>
 
-      
-      <div class="preview-box" *ngIf="imagePreview">
-        <span class="preview-label">معاينة الشعار:</span>
-        <div class="preview-img-container">
-          <img [src]="imagePreview" alt="معاينة الشعار">
+      @if (imagePreview) {
+        <div class="preview-box">
+          <span class="ds-field-hint">معاينة الشعار:</span>
+          <div class="preview-img-container">
+            <img [src]="imagePreview" alt="معاينة الشعار" />
+          </div>
         </div>
-      </div>
-
+      }
     </div>
-
   </div>
 </div>

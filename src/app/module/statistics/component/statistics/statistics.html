@@ -1,70 +1,274 @@
 <app-header pageTitle="لوحة الإحصائيات العامة"></app-header>
 
-<div class="statistics-page" dir="rtl">
- 
-  <div class="content-wrapper">
-    
-    <div class="stats-cards-grid">
-      <div class="stat-card">
-        <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
-        <div class="stat-info">
-          <span>إجمالي الأرباح السنوية</span>
-          <h3>342,800 ر.س</h3>
-          <small class="positive">+18% عن العام السابق</small>
-        </div>
+<div class="ds-page statistics-page" dir="rtl">
+  <div class="ds-container">
+    <!-- Hero Overview Banner -->
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow">
+          <i class="bi bi-speedometer2"></i>
+          نظرة عامة على أداء المتجر المباشر
+        </span>
+        <h2 class="ds-banner-title">ملخص الإحصائيات والمؤشرات</h2>
+        <p class="ds-banner-subtitle">
+          مؤشرات المبيعات، الطلبات، العملاء، وحالة الكتالوج المحدّثة مباشرة من خادم المتجر.
+        </p>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-icon"><i class="bi bi-people"></i></div>
-        <div class="stat-info">
-          <span>إجمالي العملاء النشطين</span>
-          <h3>1,850 عميل</h3>
-          <small class="positive">+123 عميل هذا الشهر</small>
-        </div>
+      <div class="ds-banner-actions">
+        <a routerLink="/dashboard/orders" class="ds-btn ds-btn-secondary">
+          <i class="bi bi-bag-check"></i>
+          <span>متابعة الطلبات</span>
+        </a>
+        <a routerLink="/dashboard/product" class="ds-btn ds-btn-soft-brand">
+          <i class="bi bi-box-seam"></i>
+          <span>إدارة المنتجات</span>
+        </a>
+        <button
+          type="button"
+          class="ds-btn ds-btn-primary"
+          (click)="loadOverview()"
+          [disabled]="isLoading()"
+        >
+          <i class="bi bi-arrow-clockwise" [class.spin-icon]="isLoading()"></i>
+          <span>تحديث البيانات</span>
+        </button>
       </div>
+    </section>
 
-      <div class="stat-card">
-        <div class="stat-icon"><i class="bi bi-bag-check"></i></div>
-        <div class="stat-info">
-          <span>إجمالي الطلبات المنفذة</span>
-          <h3>4,120 طلب</h3>
-          <small class="neutral">نسبة نجاح 98.4%</small>
-        </div>
+    @if (isLoading()) {
+      <app-skeleton-loader variant="stats" [count]="4"></app-skeleton-loader>
+      <app-skeleton-loader variant="charts"></app-skeleton-loader>
+      <app-skeleton-loader variant="table" [rows]="5" [cols]="5"></app-skeleton-loader>
+    } @else if (hasError()) {
+      <div class="ds-error-state">
+        <div class="ds-state-icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>تعذر تحميل بيانات الإحصائيات</h3>
+        <p>حدث خطأ أثناء الاتصال بالخادم لجلب الملخص العام. تأكد من اتصالك وأعد المحاولة.</p>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="loadOverview()">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>إعادة المحاولة</span>
+        </button>
       </div>
-    </div>
+    } @else {
+      <!-- KPI Stat Cards -->
+      <section class="ds-stats-grid">
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">إجمالي المبيعات (بدون الملغي)</span>
+            <strong class="ds-stat-card__value">{{ totalRevenue() | number }} د.ع</strong>
+            <span class="ds-stat-card__meta meta-positive">
+              <i class="bi bi-check2-circle"></i>
+              نسبة الإنجاز {{ completionRate }}%
+            </span>
+          </div>
+          <div class="ds-stat-card__icon">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+        </article>
 
-    
-    <div class="charts-row">
-      <div class="chart-box main-wide">
-        <div class="box-header">
-          <h3>حركة نمو المبيعات خلال العام</h3>
-          <span>تحليل تفصيلي لتدفق الإيرادات الشهرية</span>
-        </div>
-        <apx-chart
-          [series]="salesAnalyticsOptions.series!"
-          [chart]="salesAnalyticsOptions.chart!"
-          [xaxis]="salesAnalyticsOptions.xaxis!"
-          [colors]="salesAnalyticsOptions.colors!"
-          [plotOptions]="salesAnalyticsOptions.plotOptions!"
-          [dataLabels]="salesAnalyticsOptions.dataLabels!"
-          [grid]="salesAnalyticsOptions.grid!">
-        </apx-chart>
-      </div>
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">إجمالي الطلبات</span>
+            <strong class="ds-stat-card__value">{{ totalOrders() | number }} طلب</strong>
+            <span class="ds-stat-card__meta">
+              <i class="bi bi-hourglass-split"></i>
+              {{ pendingOrders() }} بانتظار المراجعة • {{ deliveredOrders() }} مكتمل
+            </span>
+          </div>
+          <div class="ds-stat-card__icon stat-icon--info">
+            <i class="bi bi-bag-check-fill"></i>
+          </div>
+        </article>
 
-      <div class="chart-box side-narrow">
-        <div class="box-header">
-          <h3>حصة الفئات من الأرباح</h3>
-          <span>نسبة مساهمة الأقسام الرئيسية</span>
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">العملاء والمستخدمين</span>
+            <strong class="ds-stat-card__value">{{ totalUsers() | number }} حساب</strong>
+            <span class="ds-stat-card__meta">
+              <i class="bi bi-people"></i>
+              الحسابات المسجلة بالمنصة
+            </span>
+          </div>
+          <div class="ds-stat-card__icon stat-icon--dark">
+            <i class="bi bi-people-fill"></i>
+          </div>
+        </article>
+
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">كتالوج المتجر</span>
+            <strong class="ds-stat-card__value">{{ totalProducts() | number }} منتج</strong>
+            <span class="ds-stat-card__meta">
+              <i class="bi bi-collection"></i>
+              {{ totalCategories() }} قسم • {{ totalBrands() }} علامة تجارية
+            </span>
+          </div>
+          <div class="ds-stat-card__icon stat-icon--success">
+            <i class="bi bi-box-seam-fill"></i>
+          </div>
+        </article>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="charts-row">
+        <div class="chart-box">
+          <div class="box-header">
+            <div>
+              <h3>حركة نمو المبيعات الشهرية</h3>
+              <span>تدفق قيمة الطلبات غير الملغاة عبر الأشهر</span>
+            </div>
+            <span class="ds-badge ds-badge--brand">تحديث حي</span>
+          </div>
+
+          @if (hasRevenueChartData()) {
+            <apx-chart
+              [series]="salesAnalyticsOptions.series!"
+              [chart]="salesAnalyticsOptions.chart!"
+              [xaxis]="salesAnalyticsOptions.xaxis!"
+              [yaxis]="salesAnalyticsOptions.yaxis!"
+              [colors]="salesAnalyticsOptions.colors!"
+              [plotOptions]="salesAnalyticsOptions.plotOptions!"
+              [dataLabels]="salesAnalyticsOptions.dataLabels!"
+              [grid]="salesAnalyticsOptions.grid!"
+              [tooltip]="salesAnalyticsOptions.tooltip!"
+            ></apx-chart>
+          } @else {
+            <div class="chart-empty">
+              <i class="bi bi-bar-chart"></i>
+              <span>لا توجد مبيعات مسجلة لعرض الرسم البياني الشهري بعد</span>
+            </div>
+          }
         </div>
-        <apx-chart
-          [series]="categoriesPerformanceOptions.series!"
-          [chart]="categoriesPerformanceOptions.chart!"
-          [labels]="categoriesPerformanceOptions.labels!"
-          [colors]="categoriesPerformanceOptions.colors!"
-          [legend]="categoriesPerformanceOptions.legend!"
-          [dataLabels]="categoriesPerformanceOptions.dataLabels!">
-        </apx-chart>
-      </div>
-    </div>
+
+        <div class="chart-box">
+          <div class="box-header">
+            <div>
+              <h3>توزيع المنتجات حسب الأقسام</h3>
+              <span>حصة كل قسم داخل الكتالوج الحالي</span>
+            </div>
+          </div>
+
+          @if (hasCategoryChartData()) {
+            <apx-chart
+              [series]="categoriesPerformanceOptions.series!"
+              [chart]="categoriesPerformanceOptions.chart!"
+              [labels]="categoriesPerformanceOptions.labels!"
+              [colors]="categoriesPerformanceOptions.colors!"
+              [legend]="categoriesPerformanceOptions.legend!"
+              [dataLabels]="categoriesPerformanceOptions.dataLabels!"
+            ></apx-chart>
+          } @else {
+            <div class="chart-empty">
+              <i class="bi bi-pie-chart"></i>
+              <span>لا توجد بيانات أقسام كافية للعرض حالياً</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Recent Orders Summary -->
+      <section class="recent-orders-section">
+        <div class="section-head">
+          <div>
+            <h3>أحدث الطلبات الواردة</h3>
+            <span>آخر {{ recentOrders().length }} طلبات مسجلة في النظام</span>
+          </div>
+          <a routerLink="/dashboard/orders" class="ds-btn ds-btn-secondary ds-btn-sm">
+            <span>عرض كل الطلبات</span>
+            <i class="bi bi-arrow-left"></i>
+          </a>
+        </div>
+
+        @if (!recentOrders().length) {
+          <div class="ds-empty-state">
+            <div class="ds-state-icon"><i class="bi bi-receipt"></i></div>
+            <h3>لا توجد طلبات حديثة</h3>
+            <p>عند وصول طلبات جديدة من العملاء ستظهر هنا مباشرة مع تفاصيلها وحالتها.</p>
+          </div>
+        } @else {
+          <div class="ds-table-card">
+            <div class="ds-desktop-table-wrap ds-table-scroll">
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th>رقم الطلب</th>
+                    <th>العميل</th>
+                    <th>العناصر</th>
+                    <th>الإجمالي</th>
+                    <th>الدفع</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                    <th>التفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (order of recentOrders(); track order.id) {
+                    <tr>
+                      <td><code class="order-id-chip">#{{ order.id.slice(-8) }}</code></td>
+                      <td>
+                        <div class="customer-cell">
+                          <strong>{{ order.customerName }}</strong>
+                          <span>{{ order.phone }}</span>
+                        </div>
+                      </td>
+                      <td>{{ order.itemsCount }} منتجات</td>
+                      <td><strong class="amount-strong">{{ order.total | number }} د.ع</strong></td>
+                      <td>
+                        <span class="ds-badge" [ngClass]="order.isPaid ? 'ds-badge--success' : 'ds-badge--neutral'">
+                          {{ order.isPaid ? 'مدفوع' : 'عند الاستلام / غير مدفوع' }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="ds-badge" [ngClass]="statusBadgeClass(order.status)">
+                          {{ order.statusLabel }}
+                        </span>
+                      </td>
+                      <td>{{ order.date }}</td>
+                      <td>
+                        <a
+                          [routerLink]="['/dashboard/details-order', order.id]"
+                          class="ds-btn ds-btn-soft-brand ds-btn-sm"
+                        >
+                          <i class="bi bi-eye"></i>
+                          <span>عرض</span>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="ds-mobile-list">
+              @for (order of recentOrders(); track order.id) {
+                <article class="ds-mobile-card">
+                  <div class="mobile-card-top">
+                    <code class="order-id-chip">#{{ order.id.slice(-8) }}</code>
+                    <span class="ds-badge" [ngClass]="statusBadgeClass(order.status)">
+                      {{ order.statusLabel }}
+                    </span>
+                  </div>
+                  <div class="mobile-card-body">
+                    <strong>{{ order.customerName }}</strong>
+                    <span>{{ order.phone }} • {{ order.date }}</span>
+                  </div>
+                  <div class="mobile-card-foot">
+                    <strong class="amount-strong">{{ order.total | number }} د.ع</strong>
+                    <a
+                      [routerLink]="['/dashboard/details-order', order.id]"
+                      class="ds-btn ds-btn-soft-brand ds-btn-sm"
+                    >
+                      <i class="bi bi-eye"></i>
+                      <span>التفاصيل</span>
+                    </a>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
   </div>
 </div>

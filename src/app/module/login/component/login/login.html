@@ -1,56 +1,142 @@
-<div class="login-container">
-  <div class="login-card">
-    <div class="logo-section">
-      <img src="../../../../../assets/images/logo.png" alt="Zubain Online Logo" class="logo" />
-    </div>
+<div class="login-page" dir="rtl">
+  <div class="login-shell">
+    <!-- Brand Showcase Panel -->
+    <aside class="login-showcase" aria-hidden="true">
+      <div class="showcase-glow"></div>
+      <div class="showcase-content">
+        <span class="showcase-badge">
+          <i class="bi bi-shield-check"></i> بوابة الإدارة المعتمدة
+        </span>
+        <h1>منصة إدارة متجر زُبين أونلاين</h1>
+        <p>
+          تحكم شامل في المنتجات، الأقسام، العلامات التجارية، وطلبات العملاء من لوحة تحكم سريعة وموحدة.
+        </p>
 
-    <div class="welcome-section">
-      <h2>مرحباً بك</h2>
-      <p>سجل دخولك للمتابعة</p>
-    </div>
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" (input)="errorMessage.set('')" novalidate>
-      
-      <div class="form-group">
-        <label for="phone">البريد أو رقم الجوال</label>
-        <input
-          type="text"
-          id="phone"
-          formControlName="phone"
-          placeholder="admin@example.com أو 07XXXXXXXXX"
-          autocomplete="username"
-          dir="rtl"
-        />
-      </div>
-
-      
-      <div class="form-group">
-        <label for="password">كلمة المرور</label>
-        <div class="password-wrapper">
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            id="password"
-            formControlName="password"
-            placeholder="********"
-            autocomplete="current-password"
-          />
-          <button type="button" class="toggle-password-icon" (click)="togglePasswordVisibility()" tabindex="-1">
-            <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
-          </button>
+        <div class="showcase-highlights">
+          <div class="highlight-item">
+            <div class="highlight-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+              <strong>تحليلات ومؤشرات فورية</strong>
+              <span>متابعة المبيعات والطلبات أولاً بأول</span>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-icon"><i class="bi bi-box-seam"></i></div>
+            <div>
+              <strong>إدارة متكاملة للكتالوج</strong>
+              <span>تنظيم المنتجات والأقسام والبراندات بمرونة</span>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-icon"><i class="bi bi-truck"></i></div>
+            <div>
+              <strong>تتبع حالات الشحن</strong>
+              <span>تحديث فوري لحالة الطلب وإشعارات دقيقة</span>
+            </div>
+          </div>
         </div>
       </div>
+    </aside>
 
-      @if (errorMessage()) {
-        <p class="login-error" role="alert">{{ errorMessage() }}</p>
-      }
+    <!-- Login Form Card -->
+    <main class="login-panel">
+      <div class="login-card">
+        <div class="logo-section">
+          <div class="logo-pill">
+            <img src="assets/images/logo.png" alt="Zubain Online Logo" class="logo" />
+          </div>
+        </div>
 
-      
-      <button type="submit" class="login-btn" [disabled]="loading()">
-        @if (loading()) {
-          <span class="spinner"></span>
-        }
-        <span>{{ loading() ? 'جاري الدخول...' : 'تسجيل الدخول' }}</span>
-      </button>
-    </form>
+        <div class="welcome-section">
+          <h2>مرحباً بعودتك</h2>
+          <p>سجّل دخولك للوصول إلى لوحة الإدارة</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" (input)="errorMessage.set('')" novalidate>
+          <div class="form-group">
+            <label for="phone">البريد الإلكتروني أو رقم الجوال</label>
+            <div
+              class="input-with-icon"
+              [class.has-error]="phoneControl?.invalid && (phoneControl?.touched || phoneControl?.dirty)"
+            >
+              <i class="bi bi-person input-lead-icon"></i>
+              <input
+                type="text"
+                id="phone"
+                formControlName="phone"
+                placeholder="admin@example.com أو 07XXXXXXXXX"
+                autocomplete="username"
+                dir="rtl"
+              />
+            </div>
+            @if (phoneControl?.invalid && (phoneControl?.touched || phoneControl?.dirty)) {
+              <span class="field-error">
+                @if (phoneControl?.errors?.['required']) {
+                  يرجى إدخال البريد الإلكتروني أو رقم الهاتف
+                } @else {
+                  صيغة البريد الإلكتروني أو رقم الهاتف غير صحيحة
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="password">كلمة المرور</label>
+            <div
+              class="input-with-icon password-wrapper"
+              [class.has-error]="passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty)"
+            >
+              <i class="bi bi-lock input-lead-icon"></i>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="toggle-password-icon"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+              >
+                <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            @if (passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty)) {
+              <span class="field-error">
+                @if (passwordControl?.errors?.['required']) {
+                  يرجى إدخال كلمة المرور
+                } @else {
+                  كلمة المرور يجب أن تكون 6 أحرف على الأقل
+                }
+              </span>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <div class="login-error" role="alert">
+              <i class="bi bi-exclamation-circle-fill"></i>
+              <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <button type="submit" class="login-btn" [disabled]="loading()">
+            @if (loading()) {
+              <span class="ds-btn-spinner"></span>
+              <span>جاري التحقق والدخول...</span>
+            } @else {
+              <span>تسجيل الدخول</span>
+              <i class="bi bi-arrow-left"></i>
+            }
+          </button>
+        </form>
+
+        <div class="login-footer-note">
+          <i class="bi bi-lock-fill"></i>
+          <span>اتصال آمن مخصص لمشرفي النظام فقط</span>
+        </div>
+      </div>
+    </main>
   </div>
 </div>

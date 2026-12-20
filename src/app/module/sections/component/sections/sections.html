@@ -1,298 +1,367 @@
-<div class="sections-page" dir="rtl">
-  <app-header [pageTitle]="'إدارة أقسام المتجر (Categories)'" [showBackBtn]="true"></app-header>
+<app-header [pageTitle]="'إدارة أقسام المتجر'" [showBackBtn]="true"></app-header>
 
-  <div class="content-wrapper">
+<div class="ds-page sections-page" dir="rtl">
+  <div class="ds-container">
+    <!-- Banner -->
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow">
+          <i class="bi bi-collection-fill"></i>
+          إدارة الكتالوج / التصنيفات والأقسام
+        </span>
+        <h2 class="ds-banner-title">أقسام وتصنيفات المتجر</h2>
+        <p class="ds-banner-subtitle">
+          تنظيم أقسام المتجر الرئيسية، صور العرض، والربط بالمنتجات عبر <code>api/categories</code>.
+        </p>
+      </div>
 
-    
-    <div class="top-stats-bar">
-      <div class="stat-pill">
-        <i class="bi bi-clock-history"></i>
-        <span>زمن استجابة التنسيقات: <strong>24ms</strong></span>
-      </div>
-      <div class="stat-pill">
-        <i class="bi bi-shield-check"></i>
-        <span>تغطية المخزون بالصور: <strong>98.4%</strong></span>
-      </div>
-      <div class="stat-pill">
-        <i class="bi bi-boxes"></i>
-        <span>إجمالي المنتجات المرتبطة: <strong>1,842</strong></span>
-      </div>
-      <div class="stat-pill">
-        <i class="bi bi-tags"></i>
-        <span>قسم نشط بالمتجر: <strong>{{ totalItems }}</strong></span>
-      </div>
-    </div>
-
-    
-    <div class="control-toolbar">
-      <div class="action-buttons">
-        <button class="btn-primary-custom" type="button" (click)="openAddModal()">
-          <i class="bi bi-plus-lg"></i> إضافة قسم جديد
+      <div class="ds-banner-actions">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="load()" [disabled]="isLoading()">
+          <i class="bi bi-arrow-clockwise" [class.spin-icon]="isLoading()"></i>
+          <span>تحديث</span>
+        </button>
+        <a routerLink="/dashboard/sections/add" class="ds-btn ds-btn-soft-brand">
+          <i class="bi bi-layout-text-window"></i>
+          <span>صفحة الإضافة</span>
+        </a>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="openAddModal()">
+          <i class="bi bi-plus-lg"></i>
+          <span>إضافة قسم جديد</span>
         </button>
       </div>
+    </section>
 
-      <div class="view-and-search">
-        <div class="search-box">
-          <i class="bi bi-search"></i>
-          <input
-            type="search"
-            [ngModel]="searchTerm()"
-            (ngModelChange)="onSearchChange($event)"
-            placeholder="ابحث بالاسم أو المعرف..."
-          />
-          @if (searchTerm()) {
-           
-          }
-        </div>
-
-        <div class="view-switcher">
-          <button [class.active]="!isTableView" (click)="toggleView('grid')">
-            <i class="bi bi-grid-3x3"></i> شبكة كروت
-          </button>
-          <button [class.active]="isTableView" (click)="toggleView('table')">
-            <i class="bi bi-table"></i> جدول تفصيلي
-          </button>
-        </div>
-      </div>
-    </div>
-
-    
     @if (isLoading()) {
-      
-      <div class="cards-grid-container" *ngIf="!isTableView">
-        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-          <div class="category-card shimmer-card">
-            <div class="card-img-top shimmer-bg"></div>
-            <div class="card-body-content">
-              <div class="shimmer-line short"></div>
-              <div class="shimmer-line medium"></div>
-              <div class="shimmer-line long"></div>
-            </div>
-            <div class="card-footer-actions">
-              <div class="shimmer-line short"></div>
-              <div class="shimmer-circle"></div>
-            </div>
-          </div>
-        }
-      </div>
-
-      
-      <div class="table-container-box" *ngIf="isTableView">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>المعرف</th>
-              <th>صورة القسم</th>
-              <th>اسم القسم</th>
-              <th>المعرف البرمجي (Slug)</th>
-              <th>الوصف المختصر</th>
-              <th>المنتجات</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (i of [1, 2, 3, 4, 5]; track i) {
-              <tr>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-circle" style="width: 36px; height: 36px;"></div></td>
-                <td><div class="shimmer-line medium"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line long"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-                <td><div class="shimmer-line short"></div></td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <app-skeleton-loader variant="stats" [count]="3"></app-skeleton-loader>
+      @if (!isTableView) {
+        <app-skeleton-loader variant="cards" [count]="6"></app-skeleton-loader>
+      } @else {
+        <app-skeleton-loader variant="table" [rows]="6" [cols]="6" [showAvatar]="true"></app-skeleton-loader>
+      }
+    } @else if (hasError()) {
+      <div class="ds-error-state">
+        <div class="ds-state-icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>تعذر تحميل الأقسام</h3>
+        <p>حدث خطأ أثناء الاتصال بالخادم لجلب أقسام المتجر.</p>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="load()">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>إعادة المحاولة</span>
+        </button>
       </div>
     } @else {
+      <!-- Real KPI Stats -->
+      <section class="ds-stats-grid">
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">إجمالي الأقسام النشطة</span>
+            <strong class="ds-stat-card__value">{{ totalItems }} قسم</strong>
+            <span class="ds-stat-card__meta">مصنفة في المتجر</span>
+          </div>
+          <div class="ds-stat-card__icon"><i class="bi bi-collection-fill"></i></div>
+        </article>
 
-      
-      @if (filteredSections.length === 0) {
-        <div class="empty-state">
-          <i class="bi bi-inbox"></i>
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">إجمالي المنتجات المرتبطة</span>
+            <strong class="ds-stat-card__value">{{ totalProductsInSections() | number }}</strong>
+            <span class="ds-stat-card__meta">منتج موزع على الأقسام</span>
+          </div>
+          <div class="ds-stat-card__icon icon-info"><i class="bi bi-boxes"></i></div>
+        </article>
+
+        <article class="ds-stat-card">
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">أقسام بصور مكتملة</span>
+            <strong class="ds-stat-card__value">{{ withImageCount() }} / {{ totalItems }}</strong>
+            <span class="ds-stat-card__meta">تغطية بصرية للكتالوج</span>
+          </div>
+          <div class="ds-stat-card__icon icon-success"><i class="bi bi-images"></i></div>
+        </article>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="ds-toolbar">
+        <div class="ds-toolbar-row">
+          <div class="ds-search-box">
+            <i class="bi bi-search"></i>
+            <input
+              type="search"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="ابحث باسم القسم أو المعرف..."
+            />
+            @if (searchTerm()) {
+              <button type="button" class="ds-clear-btn" (click)="clearSearch()" aria-label="مسح البحث">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            }
+          </div>
+
+          <div class="ds-toolbar-controls">
+            <div class="ds-select-pill">
+              <i class="bi bi-sort-alpha-down"></i>
+              <select [ngModel]="sortBy()" (ngModelChange)="onSortChange($event)" aria-label="ترتيب الأقسام">
+                <option value="default">الترتيب الافتراضي</option>
+                <option value="name">الاسم (أ - ي)</option>
+                <option value="productsDesc">الأكثر منتجات</option>
+              </select>
+            </div>
+
+            <div class="ds-segmented" role="group" aria-label="طريقة العرض">
+              <button type="button" [class.active]="!isTableView" (click)="toggleView('grid')">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>شبكة كروت</span>
+              </button>
+              <button type="button" [class.active]="isTableView" (click)="toggleView('table')">
+                <i class="bi bi-table"></i>
+                <span>جدول تفصيلي</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if (!filteredSections.length) {
+        <div class="ds-empty-state">
+          <div class="ds-state-icon"><i class="bi bi-collection"></i></div>
           <h3>لا توجد أقسام</h3>
-          <p>{{ searchTerm() ? 'لم يتم العثور على نتائج للبحث' : 'ابدأ بإضافة قسم جديد للمتجر' }}</p>
-          @if (!searchTerm()) {
-           
+          <p>{{ searchTerm() ? 'لم يتم العثور على أقسام مطابقة لنتيجة البحث.' : 'ابدأ بإضافة قسم جديد لتنظيم منتجات متجرك.' }}</p>
+          @if (searchTerm()) {
+            <button type="button" class="ds-btn ds-btn-secondary" (click)="clearSearch()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>مسح البحث</span>
+            </button>
+          } @else {
+            <button type="button" class="ds-btn ds-btn-primary" (click)="openAddModal()">
+              <i class="bi bi-plus-lg"></i>
+              <span>إضافة قسم جديد</span>
+            </button>
           }
         </div>
       } @else {
+        @if (!isTableView) {
+          <div class="cards-grid-container">
+            @for (item of pagedSections; track item.id) {
+              <article class="category-card">
+                <div class="card-img-top">
+                  <i class="bi bi-image placeholder-icon"></i>
+                  @if (item.img) {
+                    <img [src]="item.img" [alt]="item.title" (error)="hideBrokenImage($event)" />
+                  }
+                  <span class="badge-id">#{{ item.id?.slice(-6) }}</span>
+                  <span class="status-badge ds-badge ds-badge--success">
+                    <i class="bi bi-check-circle-fill"></i> نشط
+                  </span>
+                </div>
 
-        
-        <div class="cards-grid-container" *ngIf="!isTableView">
-          <div class="category-card" *ngFor="let item of pagedSections">
-            <div class="card-img-top">
-              <img [src]="item.img" [alt]="item.title">
-              <span class="badge-id">{{ item.id }}</span>
-              <span class="status-badge"><i class="bi bi-dot"></i> نشط</span>
-            </div>
-            <div class="card-body-content">
-              <span class="item-slug">{{ item.slug }}</span>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.desc }}</p>
-            </div>
-            <div class="card-footer-actions">
-              <div class="product-count">
-                <i class="bi bi-box-seam"></i> {{ item.productsCount }} منتج
-              </div>
-              <div class="icon-actions">
-                <button type="button" title="تعديل" class="edit" (click)="openEditModal(item)">
-                  <i class="bi bi-pencil"></i>
-                </button>
-                <button type="button" title="حذف" class="delete" (click)="deleteCategory(item)">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <app-pagination
-          *ngIf="!isTableView && filteredSections.length"
-          [currentPage]="currentPage"
-          [pageSize]="pageSize"
-          [totalItems]="filteredSections.length"
-          (pageChange)="changePage($event)"
-          (pageSizeChange)="changePageSize($event)">
-        </app-pagination>
+                <div class="card-body-content">
+                  <span class="item-slug">{{ item.slug }}</span>
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.desc }}</p>
+                </div>
 
-        
-        <div class="table-container-box" *ngIf="isTableView">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>المعرف</th>
-                <th>صورة القسم</th>
-                <th>اسم القسم</th>
-                <th>المعرف البرمجي (Slug)</th>
-                <th>الوصف المختصر</th>
-                <th>المنتجات</th>
-                <th>الحالة</th>
-                <th>الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of pagedSections">
-                <td><strong>{{ item.id }}</strong></td>
-                <td><img [src]="item.img" class="table-img" alt=""></td>
-                <td><strong>{{ item.title }}</strong></td>
-                <td><code>{{ item.slug }}</code></td>
-                <td class="desc-cell">{{ item.desc }}</td>
-                <td>{{ item.productsCount }} منتج</td>
-                <td><span class="badge-active">نشط</span></td>
-                <td>
-                  <div class="table-actions">
-                    <button type="button" title="تعديل" class="edit" (click)="openEditModal(item)">
+                <div class="card-footer-actions">
+                  <span class="ds-badge ds-badge--brand">
+                    <i class="bi bi-box-seam"></i> {{ item.productsCount }} منتج
+                  </span>
+                  <div class="ds-table-actions">
+                    <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
                       <i class="bi bi-pencil"></i>
                     </button>
-                    <button type="button" title="حذف" class="delete" (click)="deleteCategory(item)">
+                    <button type="button" class="ds-icon-btn ds-icon-btn--danger" title="حذف" (click)="deleteCategory(item)">
                       <i class="bi bi-trash"></i>
                     </button>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="ds-table-card">
+            <div class="ds-desktop-table-wrap ds-table-scroll">
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th>المعرف</th>
+                    <th>صورة القسم</th>
+                    <th>اسم القسم</th>
+                    <th>الوصف المختصر</th>
+                    <th>المنتجات</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of pagedSections; track item.id) {
+                    <tr>
+                      <td><code class="id-chip">#{{ item.id?.slice(-6) }}</code></td>
+                      <td>
+                        <div class="table-img-wrap">
+                          <i class="bi bi-image"></i>
+                          @if (item.img) {
+                            <img [src]="item.img" [alt]="item.title" (error)="hideBrokenImage($event)" />
+                          }
+                        </div>
+                      </td>
+                      <td><strong class="cat-title">{{ item.title }}</strong></td>
+                      <td><span class="desc-cell">{{ item.desc }}</span></td>
+                      <td><span class="ds-badge ds-badge--brand">{{ item.productsCount }} منتج</span></td>
+                      <td><span class="ds-badge ds-badge--success">نشط</span></td>
+                      <td>
+                        <div class="ds-table-actions">
+                          <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
+                            <i class="bi bi-pencil"></i>
+                          </button>
+                          <button type="button" class="ds-icon-btn ds-icon-btn--danger" title="حذف" (click)="deleteCategory(item)">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="ds-mobile-list">
+              @for (item of pagedSections; track item.id) {
+                <article class="ds-mobile-card">
+                  <div class="mobile-cat-row">
+                    <div class="table-img-wrap">
+                      <i class="bi bi-image"></i>
+                      @if (item.img) {
+                        <img [src]="item.img" [alt]="item.title" (error)="hideBrokenImage($event)" />
+                      }
+                    </div>
+                    <div class="mobile-cat-info">
+                      <strong>{{ item.title }}</strong>
+                      <span>{{ item.productsCount }} منتج • نشط</span>
+                    </div>
+                    <div class="ds-table-actions">
+                      <button type="button" class="ds-icon-btn" (click)="openEditModal(item)">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button type="button" class="ds-icon-btn ds-icon-btn--danger" (click)="deleteCategory(item)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        }
+
         <app-pagination
-          *ngIf="isTableView && filteredSections.length"
           [currentPage]="currentPage"
           [pageSize]="pageSize"
           [totalItems]="filteredSections.length"
           (pageChange)="changePage($event)"
-          (pageSizeChange)="changePageSize($event)">
-        </app-pagination>
+          (pageSizeChange)="changePageSize($event)"
+        ></app-pagination>
       }
     }
-
   </div>
 </div>
 
+<!-- Add / Edit Category Modal -->
+@if (isModalOpen) {
+  <div class="ds-modal-backdrop" (click)="closeModal()" role="presentation">
+    <div class="ds-modal" (click)="$event.stopPropagation()" dir="rtl" role="dialog" aria-modal="true">
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">{{ isEditing ? 'تعديل القسم' : 'تصنيف جديد' }}</span>
+          <h2>{{ isEditing ? 'تعديل القسم' : 'إضافة قسم جديد' }}</h2>
+        </div>
+        <button type="button" class="ds-modal-close" (click)="closeModal()" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
 
-<div class="category-modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
-  <div class="category-modal" (click)="$event.stopPropagation()" dir="rtl">
-    <div class="category-modal-header">
-      <h2>{{ isEditing ? 'تعديل القسم' : 'إضافة قسم جديد' }}</h2>
-      <button type="button" class="category-modal-close" (click)="closeModal()" title="إغلاق">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
+      <div class="ds-modal-body">
+        <div class="ds-form-grid ds-form-grid--single">
+          <label class="ds-field">
+            <span class="ds-label">اسم القسم <span class="required">*</span></span>
+            <input type="text" class="ds-input" [(ngModel)]="categoryForm.name" placeholder="اكتب اسم القسم" />
+          </label>
 
-    <div class="category-modal-body">
-      <label>
-        اسم القسم
-        <input type="text" [(ngModel)]="categoryForm.name" placeholder="اكتب اسم القسم">
-      </label>
+          <label class="ds-field">
+            <span class="ds-label">صورة القسم @if (!imagePreview) { <span class="required">*</span> }</span>
+            <input type="file" class="file-input" accept="image/*" (change)="onFileSelected($event)" />
+            <small class="ds-field-hint">اختر صورة واضحة من جهازك.</small>
+          </label>
 
-      <label class="category-image-upload">
-        صورة القسم
-        <input type="file" accept="image/*" (change)="onFileSelected($event)">
-        <small>اختر صورة من جهازك، وليس رابطًا.</small>
-      </label>
+          @if (imagePreview) {
+            <div class="category-image-preview">
+              <img [src]="imagePreview" alt="معاينة صورة القسم" />
+              <button
+                type="button"
+                class="remove-category-image"
+                (click)="removeImagePreview()"
+                title="حذف الصورة"
+                aria-label="حذف الصورة"
+              >
+                <i class="bi bi-trash3-fill"></i>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
 
-      <div class="category-image-preview" *ngIf="imagePreview">
-        <img [src]="imagePreview" alt="معاينة صورة القسم">
-        <button
-          type="button"
-          class="remove-category-image"
-          (click)="removeImagePreview()"
-          title="حذف الصورة"
-          aria-label="حذف الصورة"
-        >
-          <i class="bi bi-trash3-fill"></i>
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="closeModal()">إلغاء</button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="saveCategory()" [disabled]="saving">
+          @if (saving) {
+            <span class="ds-btn-spinner"></span>
+          } @else {
+            <i class="bi bi-check2-lg"></i>
+          }
+          <span>{{ isEditing ? 'تعديل القسم' : 'حفظ القسم' }}</span>
         </button>
       </div>
     </div>
-
-    <div class="category-modal-footer">
-      <button type="button" class="category-cancel" (click)="closeModal()">إلغاء</button>
-      <button type="button" class="category-save" (click)="saveCategory()" [disabled]="saving">
-        @if (saving) {
-          <span class="spinner"></span>
-        }
-        <i class="bi bi-check2-lg"></i>
-        {{ isEditing ? 'تعديل القسم' : 'حفظ القسم' }}
-      </button>
-    </div>
   </div>
-</div>
+}
 
-
-<div class="category-modal-overlay" *ngIf="isDeleteModalOpen" (click)="closeDeleteModal()">
-  <div class="category-modal delete-confirm-modal" (click)="$event.stopPropagation()" dir="rtl">
-    <div class="category-modal-header">
-      <h2>تأكيد الحذف</h2>
-      <button type="button" class="category-modal-close" (click)="closeDeleteModal()" title="إغلاق">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <div class="category-modal-body">
-      <div class="warning-icon-box">
-        <i class="bi bi-exclamation-triangle-fill"></i>
+<!-- Delete Category Modal -->
+@if (isDeleteModalOpen) {
+  <div class="ds-modal-backdrop" (click)="closeDeleteModal()" role="presentation">
+    <div class="ds-modal ds-modal--sm" (click)="$event.stopPropagation()" dir="rtl" role="alertdialog" aria-modal="true">
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">إجراء نهائي</span>
+          <h2>تأكيد الحذف</h2>
+        </div>
+        <button type="button" class="ds-modal-close" (click)="closeDeleteModal()" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
-      <p class="confirm-text">
-        هل أنت متأكد من حذف القسم<br>
-        <strong>{{ categoryToDelete?.title }}</strong>؟<br>
-        لا يمكن التراجع عن هذا الإجراء.
-      </p>
-    </div>
 
-    <div class="category-modal-footer">
-      <button type="button" class="category-cancel" (click)="closeDeleteModal()">إلغاء</button>
-      <button
-        type="button"
-        class="category-delete-confirm"
-        (click)="confirmDelete()"
-        [disabled]="isDeleting"
-      >
-        @if (isDeleting) {
-          <span class="spinner"></span>
-        }
-        <i class="bi bi-trash"></i> حذف القسم
-      </button>
+      <div class="ds-modal-body ds-confirm-body">
+        <div class="ds-confirm-icon ds-confirm-icon--danger">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <p class="ds-confirm-text">هل أنت متأكد من حذف القسم</p>
+        <div class="ds-confirm-highlight">{{ categoryToDelete?.title }}</div>
+        <p class="ds-confirm-text" style="font-size: 12px;">لا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDeleteModal()">إلغاء</button>
+        <button
+          type="button"
+          class="ds-btn ds-btn-danger"
+          (click)="confirmDelete()"
+          [disabled]="isDeleting"
+        >
+          @if (isDeleting) {
+            <span class="ds-btn-spinner"></span>
+          } @else {
+            <i class="bi bi-trash"></i>
+          }
+          <span>حذف القسم</span>
+        </button>
+      </div>
     </div>
   </div>
-</div>
+}

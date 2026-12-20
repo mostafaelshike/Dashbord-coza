@@ -8,6 +8,7 @@ import { environment } from '../../../environement/environement';
 })
 export class ApiService {
   private readonly baseUrl = environment.baseUrl.replace(/\/$/, '');
+  private requestSequence = 0;
 
   constructor(private http: HttpClient) {}
 
@@ -17,7 +18,11 @@ export class ApiService {
   }
 
   get<T>(path: string, params?: HttpParams): Observable<T> {
-    return this.http.get<T>(this.url(path), { params });
+    const cacheBustedParams = (params ?? new HttpParams()).set(
+      '_cache',
+      `${Date.now()}-${++this.requestSequence}`
+    );
+    return this.http.get<T>(this.url(path), { params: cacheBustedParams });
   }
 
   post<T>(path: string, body: unknown = {}, context?: HttpContext): Observable<T> {

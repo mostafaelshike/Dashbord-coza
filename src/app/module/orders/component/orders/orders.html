@@ -1,257 +1,526 @@
-<div class="orders-management-page" dir="rtl"> 
-  <app-header [pageTitle]="'إدارة طلبات المتجر والعملاء (Orders)'" [showBackBtn]="true"></app-header> 
- 
-  <div class="content-container"> 
-     
-    <div class="page-header-banner"> 
-      <div class="banner-info"> 
-        <span class="sub-title"><i class="bi bi-clock-history"></i> متابعة الطلبات المباشرة وتحديث حالات الشحن والدفع عبر <code>api/orders/admin/all</code></span> 
-        <h1>إدارة طلبات المتجر والعملاء</h1> 
-      </div> 
-      <div class="banner-actions"> 
-        <button class="btn-export"><i class="bi bi-download"></i> تصدير الطلبات (CSV)</button> 
-        <button class="btn-refresh" (click)="loadOrders()" [disabled]="isLoading">
-          <i class="bi bi-arrow-clockwise" [class.fa-spin]="isLoading"></i> تحديث فوري
-        </button> 
-      </div> 
-    </div> 
- 
-    <div class="status-cards-grid"> 
-      <div class="status-card active-border"> 
-        <div class="card-top"><span>كل الطلبات</span><i class="bi bi-receipt"></i></div> 
-        <h2>{{ totalOrders }}</h2><small>إجمالي المعاملات</small> 
-      </div> 
-      <div class="status-card"> 
-        <div class="card-top"><span>قيد الانتظار</span><i class="bi bi-hourglass-split text-warning"></i></div> 
-        <h2>{{ countByStatus('pending') }}</h2><small class="warning-txt">بحاجة لتأكيد</small> 
-      </div> 
-      <div class="status-card"> 
-        <div class="card-top"><span>جاري التجهيز</span><i class="bi bi-box-seam text-info"></i></div> 
-        <h2>{{ countByStatus('processing') }}</h2><small>في المستودع</small> 
-      </div> 
-      <div class="status-card"> 
-        <div class="card-top"><span>تم الشحن</span><i class="bi bi-truck text-primary"></i></div> 
-        <h2>{{ countByStatus('shipped') }}</h2><small>مع المناديب</small> 
-      </div> 
-      <div class="status-card"> 
-        <div class="card-top"><span>تم التوصيل</span><i class="bi bi-check-circle text-success"></i></div> 
-        <h2>{{ countByStatus('delivered') }}</h2><small class="success-txt">مكتمل</small> 
-      </div> 
-      <div class="status-card danger-bg"> 
-        <div class="card-top"><span>ملغي / مرتجع</span><i class="bi bi-x-circle text-danger"></i></div> 
-        <h2 class="text-danger">{{ countByStatus('cancelled') }}</h2><small class="danger-txt">طلب ملغي</small> 
-      </div> 
-    </div> 
- 
-    <div class="filter-toolbar-box"> 
-      <div class="search-and-date"> 
-        <div class="search-box"> 
-          <i class="bi bi-search"></i> 
-          <input type="text" [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)" placeholder="بحث برقم الطلب، اسم العميل، رقم الهاتف، أو البريد..."> 
-        </div> 
-        <div class="date-picker-badge"><i class="bi bi-calendar-event"></i><span>هذا الشهر (أكتوبر 2024)</span></div> 
-        <div class="payment-filter-badge"><i class="bi bi-wallet2"></i><span>كل طرق الدفع</span></div> 
-      </div> 
- 
-      <div class="tabs-filter-row"> 
-        <button [class.active]="activeTab === 'all'" (click)="filterOrders('all')">كل الطلبات ({{ totalOrders }})</button> 
-        <button [class.active]="activeTab === 'pending'" (click)="filterOrders('pending')">قيد الانتظار ({{ countByStatus('pending') }})</button> 
-        <button [class.active]="activeTab === 'processing'" (click)="filterOrders('processing')">جاري التجهيز ({{ countByStatus('processing') }})</button> 
-        <button [class.active]="activeTab === 'shipped'" (click)="filterOrders('shipped')">تم الشحن ({{ countByStatus('shipped') }})</button> 
-        <button [class.active]="activeTab === 'delivered'" (click)="filterOrders('delivered')">تم التوصيل ({{ countByStatus('delivered') }})</button> 
-        <button [class.active]="activeTab === 'cancelled'" (click)="filterOrders('cancelled')">ملغي ({{ countByStatus('cancelled') }})</button> 
-      </div> 
-    </div> 
- 
-     
-    <div class="table-card-wrapper"> 
-      
-      
-      <div *ngIf="isLoading" class="skeleton-container">
-        <div class="skeleton-row" *ngFor="let item of [1,2,3,4,5]">
-          <div class="skeleton-item w-15"></div>
-          <div class="skeleton-item w-20"></div>
-          <div class="skeleton-item w-30 skeleton-avatar"></div>
-          <div class="skeleton-item w-10"></div>
-          <div class="skeleton-item w-15"></div>
-          <div class="skeleton-item w-10"></div>
-        </div>
+<app-header [pageTitle]="'إدارة طلبات المتجر والعملاء'" [showBackBtn]="true"></app-header>
+
+<div class="ds-page orders-management-page" dir="rtl">
+  <div class="ds-container">
+    <!-- Banner -->
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow">
+          <i class="bi bi-clock-history"></i>
+          متابعة الطلبات المباشرة وتحديث حالات الشحن والدفع
+        </span>
+        <h2 class="ds-banner-title">إدارة طلبات المتجر والعملاء</h2>
+        <p class="ds-banner-subtitle">
+          مراجعة تفصيلية لطلبات العملاء مع تحديث فوري للحالات وتصدير البيانات عبر <code>api/orders/admin/all</code>.
+        </p>
       </div>
 
-      <div class="orders-table-scroll" *ngIf="!isLoading">
-        <table class="orders-table" *ngIf="filteredOrders.length; else emptyOrders">
-          <colgroup>
-            <col class="order-customer-column">
-            <col class="order-products-column">
-            <col class="order-total-column">
-            <col class="order-status-column">
-            <col class="order-actions-column">
-          </colgroup>
-          <thead>
-            <tr>
-            
-              <th scope="col">العميل</th>
-              <th scope="col">المنتجات المشتراة</th>
-             
-              <th scope="col">الإجمالي</th>
-              <th scope="col">حالة الطلب</th>
-              <th scope="col">الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let order of pagedOrders">
-              
-              <td>
-                <div class="table-customer">
-                  <strong>{{ order.customerName }}</strong>
-                  <span><i class="bi bi-telephone"></i> {{ order.phone }}</span>
-                  <span><i class="bi bi-envelope"></i> {{ order.email }}</span>
-                </div>
-              </td>
-              <td>
-                <div class="table-products" *ngIf="order.items.length; else noOrderProducts">
-                  <div class="table-product" *ngFor="let item of order.items">
-                    <div class="table-product-images" *ngIf="item.images.length; else noProductImage">
-                      <span class="product-image-frame" *ngFor="let image of item.images">
-                        <i class="bi bi-image" aria-hidden="true"></i>
-                        <img
-                          [src]="image"
-                          [alt]="item.product?.title || 'صورة المنتج'"
-                          (error)="hideBrokenImage($event)">
-                      </span>
-                    </div>
-                    <ng-template #noProductImage>
-                      <span class="product-image-frame product-image-placeholder" aria-label="لا توجد صورة للمنتج">
-                        <i class="bi bi-image" aria-hidden="true"></i>
-                      </span>
-                    </ng-template>
-                    <div class="table-product-info">
-                      <strong>{{ displayProductName(item.productName) }}</strong>
-                      <span>الكمية: {{ item.quantity }}</span>
-                      <span>{{ item.price * item.quantity }} د.ع</span>
-                    </div>
+      <div class="ds-banner-actions">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="exportOrdersCsv()" [disabled]="isLoading">
+          <i class="bi bi-download"></i>
+          <span>تصدير CSV</span>
+        </button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="loadOrders()" [disabled]="isLoading">
+          <i class="bi bi-arrow-clockwise" [class.spin-icon]="isLoading"></i>
+          <span>تحديث فوري</span>
+        </button>
+      </div>
+    </section>
+
+    @if (isLoading) {
+      <app-skeleton-loader variant="stats" [count]="6"></app-skeleton-loader>
+      <app-skeleton-loader variant="table" [rows]="6" [cols]="5"></app-skeleton-loader>
+    } @else if (hasError) {
+      <div class="ds-error-state">
+        <div class="ds-state-icon"><i class="bi bi-exclamation-octagon"></i></div>
+        <h3>تعذر تحميل الطلبات</h3>
+        <p>حدث خطأ أثناء جلب قائمة الطلبات من الخادم. يمكنك إعادة المحاولة الآن.</p>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="loadOrders()">
+          <i class="bi bi-arrow-clockwise"></i>
+          <span>إعادة المحاولة</span>
+        </button>
+      </div>
+    } @else {
+      <!-- Interactive Status KPI Cards -->
+      <section class="status-cards-grid">
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'all'"
+          (click)="filterOrders('all')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">كل الطلبات</span>
+            <strong class="ds-stat-card__value">{{ totalOrders }}</strong>
+            <span class="ds-stat-card__meta">إجمالي المعاملات</span>
+          </div>
+          <div class="ds-stat-card__icon"><i class="bi bi-receipt"></i></div>
+        </button>
+
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'pending'"
+          (click)="filterOrders('pending')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">قيد الانتظار</span>
+            <strong class="ds-stat-card__value">{{ countByStatus('pending') }}</strong>
+            <span class="ds-stat-card__meta meta-warn">بحاجة لتأكيد</span>
+          </div>
+          <div class="ds-stat-card__icon icon-warn"><i class="bi bi-hourglass-split"></i></div>
+        </button>
+
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'processing'"
+          (click)="filterOrders('processing')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">جاري التجهيز</span>
+            <strong class="ds-stat-card__value">{{ countByStatus('processing') }}</strong>
+            <span class="ds-stat-card__meta">في المستودع</span>
+          </div>
+          <div class="ds-stat-card__icon icon-info"><i class="bi bi-box-seam"></i></div>
+        </button>
+
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'shipped'"
+          (click)="filterOrders('shipped')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">تم الشحن</span>
+            <strong class="ds-stat-card__value">{{ countByStatus('shipped') }}</strong>
+            <span class="ds-stat-card__meta">مع المناديب</span>
+          </div>
+          <div class="ds-stat-card__icon icon-info"><i class="bi bi-truck"></i></div>
+        </button>
+
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'delivered'"
+          (click)="filterOrders('delivered')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">تم التوصيل</span>
+            <strong class="ds-stat-card__value">{{ countByStatus('delivered') }}</strong>
+            <span class="ds-stat-card__meta meta-success">مكتمل</span>
+          </div>
+          <div class="ds-stat-card__icon icon-success"><i class="bi bi-check-circle"></i></div>
+        </button>
+
+        <button
+          type="button"
+          class="ds-stat-card ds-stat-card--interactive"
+          [class.ds-stat-card--active]="activeTab === 'cancelled'"
+          (click)="filterOrders('cancelled')"
+        >
+          <div class="ds-stat-card__content">
+            <span class="ds-stat-card__label">ملغي</span>
+            <strong class="ds-stat-card__value text-danger">{{ countByStatus('cancelled') }}</strong>
+            <span class="ds-stat-card__meta meta-danger">طلب ملغي</span>
+          </div>
+          <div class="ds-stat-card__icon icon-danger"><i class="bi bi-x-circle"></i></div>
+        </button>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="ds-toolbar">
+        <div class="ds-toolbar-row">
+          <div class="ds-search-box">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              [ngModel]="searchTerm"
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="بحث برقم الطلب، اسم العميل، الهاتف، البريد، أو المنتج..."
+            />
+            @if (searchTerm) {
+              <button
+                type="button"
+                class="ds-clear-btn"
+                (click)="onSearchChange('')"
+                aria-label="مسح البحث"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            }
+          </div>
+
+          <div class="ds-toolbar-controls">
+            <div class="ds-select-pill">
+              <i class="bi bi-wallet2"></i>
+              <select
+                [ngModel]="paymentFilter"
+                (ngModelChange)="onPaymentFilterChange($event)"
+                aria-label="تصفية حسب طريقة الدفع"
+              >
+                <option value="all">كل طرق الدفع</option>
+                <option value="OnlinePayment">دفع إلكتروني</option>
+                <option value="CashOnDelivery">الدفع عند الاستلام</option>
+              </select>
+            </div>
+
+            <div class="ds-select-pill">
+              <i class="bi bi-sort-down"></i>
+              <select
+                [ngModel]="sortBy"
+                (ngModelChange)="onSortChange($event)"
+                aria-label="ترتيب الطلبات"
+              >
+                <option value="newest">الأحدث أولاً</option>
+                <option value="oldest">الأقدم أولاً</option>
+                <option value="highest">الأعلى قيمة</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-tabs-bar">
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'all'"
+            (click)="filterOrders('all')"
+          >
+            <span>كل الطلبات</span>
+            <span class="ds-tab-count">{{ totalOrders }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'pending'"
+            (click)="filterOrders('pending')"
+          >
+            <span>قيد الانتظار</span>
+            <span class="ds-tab-count">{{ countByStatus('pending') }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'processing'"
+            (click)="filterOrders('processing')"
+          >
+            <span>جاري التجهيز</span>
+            <span class="ds-tab-count">{{ countByStatus('processing') }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'shipped'"
+            (click)="filterOrders('shipped')"
+          >
+            <span>تم الشحن</span>
+            <span class="ds-tab-count">{{ countByStatus('shipped') }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'delivered'"
+            (click)="filterOrders('delivered')"
+          >
+            <span>تم التوصيل</span>
+            <span class="ds-tab-count">{{ countByStatus('delivered') }}</span>
+          </button>
+          <button
+            type="button"
+            class="ds-tab-btn"
+            [class.active]="activeTab === 'cancelled'"
+            (click)="filterOrders('cancelled')"
+          >
+            <span>ملغي</span>
+            <span class="ds-tab-count">{{ countByStatus('cancelled') }}</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Table / Empty -->
+      @if (!filteredOrders.length) {
+        <div class="ds-empty-state">
+          <div class="ds-state-icon"><i class="bi bi-receipt"></i></div>
+          <h3>لا توجد طلبات مطابقة</h3>
+          <p>جرّب تعديل كلمات البحث أو تغيير فلاتر الحالة وطريقة الدفع لعرض النتائج.</p>
+          @if (searchTerm || activeTab !== 'all' || paymentFilter !== 'all') {
+            <button type="button" class="ds-btn ds-btn-secondary" (click)="clearFilters()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>إعادة ضبط الفلاتر</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="ds-table-card">
+          <div class="ds-desktop-table-wrap ds-table-scroll">
+            <table class="ds-table orders-table">
+              <thead>
+                <tr>
+                  <th style="width: 22%;">العميل</th>
+                  <th style="width: 34%;">المنتجات المشتراة</th>
+                  <th style="width: 14%;">الإجمالي والدفع</th>
+                  <th style="width: 16%;">حالة الطلب</th>
+                  <th style="width: 14%;">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of pagedOrders; track order.id) {
+                  <tr>
+                    <td>
+                      <div class="table-customer">
+                        <div class="customer-head">
+                          <strong>{{ order.customerName }}</strong>
+                          <code class="order-chip">#{{ order.orderId?.slice(-6) }}</code>
+                        </div>
+                        <span><i class="bi bi-telephone"></i> {{ order.phone }}</span>
+                        <span><i class="bi bi-envelope"></i> {{ order.email }}</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      @if (order.items.length) {
+                        <div class="table-products">
+                          @for (item of order.items; track $index) {
+                            <div class="table-product">
+                              <div class="product-image-frame">
+                                <i class="bi bi-image" aria-hidden="true"></i>
+                                @if (item.images.length) {
+                                  <img
+                                    [src]="item.images[0]"
+                                    [alt]="item.product?.title || 'صورة المنتج'"
+                                    (error)="hideBrokenImage($event)"
+                                  />
+                                }
+                              </div>
+                              <div class="table-product-info">
+                                <strong>{{ displayProductName(item.productName) }}</strong>
+                                <span>الكمية: {{ item.quantity }} • {{ item.price * item.quantity | number }} د.ع</span>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      } @else {
+                        <span class="empty-order-products">لا توجد منتجات مسجلة</span>
+                      }
+                    </td>
+
+                    <td>
+                      <div class="order-amount-col">
+                        <strong class="table-order-total">{{ order.amount }}</strong>
+                        <span class="ds-badge" [ngClass]="order.isPaid ? 'ds-badge--success' : 'ds-badge--neutral'">
+                          {{ order.paymentStatus }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="table-order-status">
+                        <span class="ds-badge" [ngClass]="statusBadgeClass(order.status)">
+                          {{ order.statusLabel }}
+                        </span>
+                        <select
+                          [id]="'status-' + order.id"
+                          class="order-status-select"
+                          [value]="order.status"
+                          [disabled]="updatingOrderId === order.id"
+                          [attr.aria-label]="'تغيير حالة الطلب ' + order.orderId"
+                          (change)="updateStatus(order, $any($event.target).value)"
+                        >
+                          @for (status of statusOptions; track status.value) {
+                            <option [value]="status.value">{{ status.label }}</option>
+                          }
+                        </select>
+                        @if (updatingOrderId === order.id) {
+                          <span class="status-saving">جارٍ الحفظ...</span>
+                        }
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="order-actions-col">
+                        <button
+                          type="button"
+                          class="ds-btn ds-btn-soft-brand ds-btn-sm"
+                          (click)="openDetails(order)"
+                        >
+                          <i class="bi bi-eye"></i>
+                          <span>عرض سريع</span>
+                        </button>
+                        <a
+                          [routerLink]="['/dashboard/details-order', order.id]"
+                          class="ds-btn ds-btn-secondary ds-btn-sm"
+                        >
+                          <i class="bi bi-box-arrow-up-left"></i>
+                          <span>صفحة الطلب</span>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Responsive Mobile Cards -->
+          <div class="ds-mobile-list">
+            @for (order of pagedOrders; track order.id) {
+              <article class="ds-mobile-card">
+                <div class="mobile-order-top">
+                  <div>
+                    <strong class="mobile-customer-name">{{ order.customerName }}</strong>
+                    <span class="mobile-order-meta">
+                      #{{ order.orderId?.slice(-6) }} • {{ order.phone }}
+                    </span>
                   </div>
+                  <span class="ds-badge" [ngClass]="statusBadgeClass(order.status)">
+                    {{ order.statusLabel }}
+                  </span>
                 </div>
-                <ng-template #noOrderProducts>
-                  <span class="empty-order-products">لا توجد منتجات مسجلة.</span>
-                </ng-template>
-              </td>
-             
-              <td><strong class="table-order-total">{{ order.amount }}</strong></td>
-              <td>
-                <div class="table-order-status">
+
+                @if (order.items.length) {
+                  <div class="mobile-items-preview">
+                    <span>{{ order.items.length }} منتج • {{ order.productsText }}</span>
+                  </div>
+                }
+
+                <div class="mobile-order-controls">
                   <select
-                    [id]="'status-' + order.id"
                     class="order-status-select"
                     [value]="order.status"
                     [disabled]="updatingOrderId === order.id"
-                    [attr.aria-label]="'حالة الطلب ' + order.orderId"
-                    (change)="updateStatus(order, $any($event.target).value)">
-                    <option *ngFor="let status of statusOptions" [value]="status.value">
-                      {{ status.label }}
-                    </option>
+                    (change)="updateStatus(order, $any($event.target).value)"
+                  >
+                    @for (status of statusOptions; track status.value) {
+                      <option [value]="status.value">{{ status.label }}</option>
+                    }
                   </select>
-                  <span *ngIf="updatingOrderId === order.id" class="status-saving">جارٍ الحفظ...</span>
                 </div>
-              </td>
-              <td>
-                <button type="button" class="order-details-button" (click)="openDetails(order)">
-                  <i class="bi bi-eye"></i> تفاصيل الطلب
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <ng-template #emptyOrders>
-          <div class="orders-empty-state">
-            <i class="bi bi-receipt"></i>
-            <strong>لا توجد طلبات مطابقة</strong>
-            <span>جرّب تغيير البحث أو اختيار حالة أخرى.</span>
-          </div>
-        </ng-template>
-      </div>
- 
-      <app-pagination
-        *ngIf="!isLoading && filteredOrders.length"
-        [currentPage]="currentPage"
-        [pageSize]="pageSize"
-        [totalItems]="filteredOrders.length"
-        (pageChange)="changePage($event)"
-        (pageSizeChange)="changePageSize($event)">
-      </app-pagination>
-    </div> 
- 
-  </div> 
 
-  <div
-    class="order-modal-backdrop"
-    *ngIf="selectedOrder as order"
-    (click)="closeDetails()"
-    role="presentation">
-    <section
-      class="order-details-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="order-details-title"
-      dir="rtl"
-      (click)="$event.stopPropagation()">
-      <header class="order-modal-header">
-        <div>
-          <span class="order-modal-eyebrow">تفاصيل الطلب</span>
-          <h2 id="order-details-title">طلب #{{ order.orderId }}</h2>
-          <span class="order-modal-date">{{ order.date }}</span>
+                <div class="mobile-order-footer">
+                  <strong class="table-order-total">{{ order.amount }}</strong>
+                  <div class="mobile-order-btns">
+                    <button type="button" class="ds-btn ds-btn-soft-brand ds-btn-sm" (click)="openDetails(order)">
+                      <i class="bi bi-eye"></i>
+                      <span>التفاصيل</span>
+                    </button>
+                    <a [routerLink]="['/dashboard/details-order', order.id]" class="ds-btn ds-btn-secondary ds-btn-sm">
+                      <i class="bi bi-box-arrow-up-left"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
         </div>
-        <button type="button" class="modal-close-button" aria-label="إغلاق" (click)="closeDetails()">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </header>
 
-      <div class="order-modal-content">
-        <section class="order-detail-section">
-          <h3>بيانات العميل</h3>
-          <div class="order-detail-grid">
-            <div><span>الاسم</span><strong>{{ order.customerName }}</strong></div>
-            <div><span>رقم الهاتف</span><strong>{{ order.phone }}</strong></div>
-            <div><span>البريد الإلكتروني</span><strong>{{ order.email }}</strong></div>
-          </div>
-        </section>
-
-        <section class="order-detail-section">
-          <h3>المنتجات المطلوبة</h3>
-          <div class="order-detail-products">
-            <article class="order-detail-product" *ngFor="let item of order.items">
-              <div class="detail-product-images" *ngIf="item.images.length; else noDetailImages">
-              <span class="product-image-frame detail-product-image-frame" *ngFor="let image of item.images">
-                <i class="bi bi-image" aria-hidden="true"></i>
-                <img [src]="image" [alt]="item.product?.title || 'صورة المنتج'" (error)="hideBrokenImage($event)">
-              </span>
-            </div>
-            <ng-template #noDetailImages>
-              <span class="product-image-frame product-image-placeholder detail-product-image-frame" aria-label="لا توجد صورة للمنتج">
-                <i class="bi bi-image" aria-hidden="true"></i>
-              </span>
-            </ng-template>
-              <div class="detail-product-info">
-                <strong>{{ displayProductName(item.productName) }}</strong>
-                <span>الكمية: {{ item.quantity }}</span>
-              </div>
-              <strong class="detail-product-price">{{ item.price * item.quantity }} د.ع</strong>
-            </article>
-            <p class="empty-order-products" *ngIf="!order.items.length">لا توجد منتجات مسجلة لهذا الطلب.</p>
-          </div>
-        </section>
-
-        <section class="order-detail-section">
-          <h3>الشحن والدفع</h3>
-          <div class="order-detail-grid">
-            <div><span>العنوان</span><strong>{{ order.shippingAddress || '-' }}</strong></div>
-            <div><span>طريقة الدفع</span><strong>{{ order.paymentMethod }}</strong></div>
-            <div><span>حالة الدفع</span><strong>{{ order.paymentStatus }}</strong></div>
-            <div><span>حالة الطلب</span><strong>{{ order.statusLabel }}</strong></div>
-            <div class="detail-total"><span>الإجمالي</span><strong>{{ order.amount }}</strong></div>
-          </div>
-        </section>
-      </div>
-    </section>
+        <app-pagination
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [totalItems]="filteredOrders.length"
+          (pageChange)="changePage($event)"
+          (pageSizeChange)="changePageSize($event)"
+        ></app-pagination>
+      }
+    }
   </div>
+
+  <!-- Quick Order Details Modal -->
+  @if (selectedOrder; as order) {
+    <div
+      class="ds-modal-backdrop"
+      (click)="closeDetails()"
+      role="presentation"
+    >
+      <section
+        class="ds-modal ds-modal--lg"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="order-details-title"
+        dir="rtl"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="ds-modal-header">
+          <div class="ds-modal-title-wrap">
+            <span class="ds-modal-eyebrow">تفاصيل الطلب السريعة</span>
+            <h2 id="order-details-title">طلب #{{ order.orderId }}</h2>
+            <span class="order-modal-date">{{ order.date }}</span>
+          </div>
+          <button type="button" class="ds-modal-close" aria-label="إغلاق" (click)="closeDetails()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </header>
+
+        <div class="ds-modal-body order-modal-content">
+          <section class="order-detail-section">
+            <h3>بيانات العميل</h3>
+            <div class="order-detail-grid">
+              <div><span>الاسم</span><strong>{{ order.customerName }}</strong></div>
+              <div><span>رقم الهاتف</span><strong>{{ order.phone }}</strong></div>
+              <div><span>البريد الإلكتروني</span><strong>{{ order.email }}</strong></div>
+            </div>
+          </section>
+
+          <section class="order-detail-section">
+            <h3>المنتجات المطلوبة</h3>
+            <div class="order-detail-products">
+              @for (item of order.items; track $index) {
+                <article class="order-detail-product">
+                  <div class="product-image-frame detail-product-image-frame">
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                    @if (item.images.length) {
+                      <img [src]="item.images[0]" [alt]="item.product?.title || 'صورة المنتج'" (error)="hideBrokenImage($event)" />
+                    }
+                  </div>
+                  <div class="detail-product-info">
+                    <strong>{{ item.productName }}</strong>
+                    <span>الكمية: {{ item.quantity }}</span>
+                  </div>
+                  <strong class="detail-product-price">{{ item.price * item.quantity | number }} د.ع</strong>
+                </article>
+              }
+              @if (!order.items.length) {
+                <p class="empty-order-products">لا توجد منتجات مسجلة لهذا الطلب.</p>
+              }
+            </div>
+          </section>
+
+          <section class="order-detail-section">
+            <h3>الشحن والدفع والحالة</h3>
+            <div class="order-detail-grid">
+              <div><span>العنوان</span><strong>{{ order.shippingAddress || '-' }}</strong></div>
+              <div><span>طريقة الدفع</span><strong>{{ order.paymentMethod }}</strong></div>
+              <div><span>حالة الدفع</span><strong>{{ order.paymentStatus }}</strong></div>
+              <div>
+                <span>تحديث حالة الطلب</span>
+                <select
+                  class="order-status-select"
+                  [value]="order.status"
+                  [disabled]="updatingOrderId === order.id"
+                  (change)="updateStatus(order, $any($event.target).value)"
+                >
+                  @for (status of statusOptions; track status.value) {
+                    <option [value]="status.value">{{ status.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="detail-total"><span>الإجمالي</span><strong>{{ order.amount }}</strong></div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="ds-modal-footer">
+          <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDetails()">إغلاق</button>
+          <a
+            [routerLink]="['/dashboard/details-order', order.id]"
+            class="ds-btn ds-btn-primary"
+            (click)="closeDetails()"
+          >
+            <i class="bi bi-box-arrow-up-left"></i>
+            <span>فتح صفحة الطلب الكاملة</span>
+          </a>
+        </footer>
+      </section>
+    </div>
+  }
 </div>

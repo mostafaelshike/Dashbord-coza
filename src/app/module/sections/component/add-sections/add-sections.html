@@ -1,46 +1,64 @@
-<div class="add-section-page" dir="rtl">
-  <app-header [pageTitle]="'إضافة قسم جديد'" [showBackBtn]="true"></app-header>
+<app-header [pageTitle]="'إضافة قسم جديد'" [showBackBtn]="true"></app-header>
 
-  <div class="content-wrapper">
+<div class="ds-page add-section-page" dir="rtl">
+  <div class="ds-container" style="max-width: 720px;">
+    <section class="ds-page-banner">
+      <div class="ds-banner-info">
+        <span class="ds-eyebrow"><i class="bi bi-collection"></i> إدارة الأقسام</span>
+        <h2 class="ds-banner-title">إضافة قسم جديد للمتجر</h2>
+        <p class="ds-banner-subtitle">أدخل اسم القسم وارفع صورة واضحة متوافقة مع واجهة المتجر.</p>
+      </div>
+    </section>
+
     <div class="form-card">
       <div class="form-header">
-        <h2>بيانات القسم الجديد</h2>
-        <p>أدخل اسم القسم وارفع صورة واضحة له</p>
+        <h3>بيانات القسم الجديد</h3>
+        <p>الحقول المميزة بـ * مطلوبة لإتمام الحفظ</p>
       </div>
 
       <div class="form-body">
-        <label>
-          اسم القسم <span>*</span>
+        <label class="ds-field">
+          <span class="ds-label">اسم القسم <span class="required">*</span></span>
           <input
             type="text"
+            class="ds-input"
             [(ngModel)]="categoryForm.name"
             placeholder="اكتب اسم القسم"
-            maxlength="60">
+            maxlength="60"
+          />
         </label>
 
-        <label class="image-upload-box">
-          صورة القسم <span>*</span>
+        <div class="ds-field">
+          <span class="ds-label">صورة القسم <span class="required">*</span></span>
           <div class="upload-area" [class.has-image]="imagePreview">
-            <input type="file" accept="image/*" (change)="onFileSelected($event)">
-            
-            <div class="upload-placeholder" *ngIf="!imagePreview">
-              <i class="bi bi-cloud-arrow-up"></i>
-              <span>اضغط لاختيار صورة من جهازك</span>
-              <small>يفضل صورة مربعة بجودة عالية</small>
-            </div>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" />
 
-            <div class="image-preview" *ngIf="imagePreview">
-              <img [src]="imagePreview" alt="معاينة">
-              <button type="button" class="change-btn" (click)="$event.preventDefault()">تغيير الصورة</button>
-            </div>
+            @if (!imagePreview) {
+              <div class="upload-placeholder">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span>اضغط لاختيار صورة من جهازك</span>
+                <small>يفضل صورة مربعة أو أفقية بجودة عالية</small>
+              </div>
+            } @else {
+              <div class="image-preview">
+                <img [src]="imagePreview" alt="معاينة صورة القسم" />
+                <span class="change-btn">تغيير الصورة</span>
+              </div>
+            }
           </div>
-        </label>
+        </div>
       </div>
 
       <div class="form-footer">
-        <button type="button" class="btn-cancel" (click)="cancel()">إلغاء</button>
-        <button type="button" class="btn-save" (click)="saveCategory()">
-          <i class="bi bi-check2-lg"></i> حفظ القسم
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="cancel()">إلغاء</button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="saveCategory()" [disabled]="saving">
+          @if (saving) {
+            <span class="ds-btn-spinner"></span>
+            <span>جاري الحفظ...</span>
+          } @else {
+            <i class="bi bi-check2-lg"></i>
+            <span>حفظ القسم</span>
+          }
         </button>
       </div>
     </div>

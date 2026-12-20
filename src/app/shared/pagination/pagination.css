@@ -2,80 +2,160 @@
   display: block;
 }
 
-.pagination-control,
-.pagination-actions,
-.page-size-control,
-.page-numbers {
+.pagination-control {
   display: flex;
   align-items: center;
-}
-
-.pagination-control {
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 14px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: 1px solid #f1f5f9;
-  border-radius: 10px;
-  background: #fff;
-  color: #64748b;
-  font-size: 12px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-default, #e2e8f0);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+  color: var(--text-muted, #64748b);
+  font-size: 12.5px;
 }
 
-.pagination-actions {
-  gap: 8px;
+.pagination-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.page-size-control {
-  gap: 6px;
-  margin-left: 6px;
+.pagination-count strong {
+  color: var(--text-primary, #0f172a);
+  font-weight: 800;
 }
 
-.page-numbers {
-  gap: 4px;
-}
-
-.pagination-control select,
-.pagination-control button {
-  min-height: 32px;
-  padding: 5px 9px;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  background: #fff;
-  color: #475569;
-  font: inherit;
-}
-
-.pagination-control button {
-  cursor: pointer;
-}
-
-.pagination-control button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.pagination-control .page-number {
-  min-width: 32px;
-  padding: 5px 7px;
-}
-
-.pagination-control .page-number.active {
-  border-color: #e9a834;
-  background: #e9a834;
-  color: #fff;
+.pagination-page-badge {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--brand-primary-50, #fffaf0);
+  border: 1px solid var(--brand-primary-200, #f6dfad);
+  color: var(--brand-primary-ink, #8c5c0e);
+  font-size: 11.5px;
   font-weight: 700;
 }
 
-@media (max-width: 520px) {
+.pagination-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-size-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.page-size-control select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default, #e2e8f0);
+  border-radius: 9px;
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.page-size-control select:hover,
+.page-size-control select:focus {
+  border-color: var(--brand-primary, #e9a834);
+  background: var(--bg-surface, #ffffff);
+}
+
+.page-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-ellipsis {
+  padding: 0 4px;
+  color: var(--text-subtle, #94a3b8);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.pagination-control button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default, #e2e8f0);
+  border-radius: 9px;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-secondary, #334155);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.pagination-control .nav-step-btn,
+.pagination-control .page-number {
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.pagination-control button:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-primary-200, #f6dfad);
+  background: var(--brand-primary-50, #fffaf0);
+  color: var(--brand-primary-ink, #8c5c0e);
+}
+
+.pagination-control button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pagination-control .page-number.active {
+  border-color: var(--brand-primary, #e9a834);
+  background: linear-gradient(135deg, var(--brand-primary, #e9a834) 0%, var(--brand-primary-hover, #d89625) 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(233, 168, 52, 0.3);
+}
+
+@media (max-width: 640px) {
   .pagination-control {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .pagination-summary {
+    justify-content: space-between;
   }
 
   .pagination-actions {
-    width: 100%;
     justify-content: space-between;
+  }
+
+  .page-nav-group {
     flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-text-btn span {
+    display: none;
   }
 }

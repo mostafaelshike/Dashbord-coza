@@ -1,53 +1,107 @@
 <router-outlet></router-outlet>
 
-@if (toast(); as currentToast) {
-  <div class="toast-container" dir="rtl">
-    <div
-      class="toast"
-      [class]="'toast toast--' + currentToast.type"
-      [attr.role]="currentToast.type === 'error' ? 'alert' : 'status'"
-      [attr.aria-live]="currentToast.type === 'error' ? 'assertive' : 'polite'"
-    >
-      <div class="toast-icon">
-        @if (currentToast.type === 'success') {
-          <i class="bi bi-check-circle-fill"></i>
-        } @else if (currentToast.type === 'error') {
-          <i class="bi bi-x-circle-fill"></i>
-        } @else {
-          <i class="bi bi-exclamation-triangle-fill"></i>
-        }
-      </div>
-
-      <div class="toast-content">
-        <span class="toast-title">
+@if (toasts().length) {
+  <div class="toast-container" dir="rtl" aria-label="الإشعارات">
+    @for (currentToast of toasts(); track currentToast.id) {
+      <div
+        class="toast"
+        [class]="'toast toast--' + currentToast.type"
+        [class.toast--leaving]="currentToast.leaving"
+        [attr.role]="currentToast.type === 'error' ? 'alert' : 'status'"
+        [attr.aria-live]="currentToast.type === 'error' ? 'assertive' : 'polite'"
+        (mouseenter)="pauseToast(currentToast.id)"
+        (mouseleave)="resumeToast(currentToast)"
+      >
+        <div class="toast-icon">
           @if (currentToast.type === 'success') {
-            تم بنجاح
+            <i class="bi bi-check-circle-fill"></i>
           } @else if (currentToast.type === 'error') {
-            حدث خطأ
+            <i class="bi bi-x-circle-fill"></i>
+          } @else if (currentToast.type === 'warning') {
+            <i class="bi bi-exclamation-triangle-fill"></i>
           } @else {
-            تنبيه
+            <i class="bi bi-info-circle-fill"></i>
           }
-        </span>
-        <span class="toast-msg">{{ currentToast.message }}</span>
+        </div>
+
+        <div class="toast-content">
+          <span class="toast-title">{{ currentToast.title }}</span>
+          <span class="toast-msg">{{ currentToast.message }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="toast-close"
+          (click)="dismissToast(currentToast.id)"
+          aria-label="إغلاق الإشعار"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div
+          class="toast-progress"
+          [style.animation-duration.ms]="currentToast.duration"
+          aria-hidden="true"
+        ></div>
       </div>
-
-      <button type="button" class="toast-close" (click)="dismissToast()" aria-label="إغلاق">
-        <i class="bi bi-x-lg"></i>
-      </button>
-
-      <div class="toast-progress" aria-hidden="true"></div>
-    </div>
+    }
   </div>
 }
 
-@if (isDialogOpen) {
-  <div class="app-dialog-backdrop" dir="rtl">
-    <div class="app-dialog" role="dialog" aria-modal="true">
-      <h3>تأكيد العملية</h3>
-      <p>هل أنت متأكد من تنفيذ هذه العملية؟</p>
-      <div class="app-dialog-actions">
-        <button type="button" class="dialog-cancel" (click)="confirmDialogAction(false)">إلغاء</button>
-        <button type="button" class="dialog-confirm" (click)="confirmDialogAction(true)">تأكيد</button>
+@if (dialogState(); as dialog) {
+  <div
+    class="ds-modal-backdrop app-confirm-backdrop"
+    dir="rtl"
+    (click)="confirmDialogAction(false)"
+    role="presentation"
+  >
+    <div
+      class="ds-modal ds-modal--sm app-confirm-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="app-dialog-title"
+      aria-describedby="app-dialog-desc"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">تأكيد الإجراء</span>
+          <h3 id="app-dialog-title">{{ dialog.title }}</h3>
+        </div>
+        <button
+          type="button"
+          class="ds-modal-close"
+          (click)="confirmDialogAction(false)"
+          aria-label="إغلاق"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="ds-modal-body ds-confirm-body">
+        <div class="ds-confirm-icon" [ngClass]="'ds-confirm-icon--' + dialog.variant">
+          <i class="bi" [ngClass]="dialog.icon"></i>
+        </div>
+        <p id="app-dialog-desc" class="ds-confirm-text">
+          {{ dialog.message }}
+        </p>
+        @if (dialog.itemName) {
+          <div class="ds-confirm-highlight">{{ dialog.itemName }}</div>
+        }
+      </div>
+
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="confirmDialogAction(false)">
+          {{ dialog.cancelText }}
+        </button>
+        <button
+          type="button"
+          class="ds-btn"
+          [ngClass]="dialog.variant === 'danger' ? 'ds-btn-danger' : 'ds-btn-primary'"
+          (click)="confirmDialogAction(true)"
+        >
+          {{ dialog.confirmText }}
+        </button>
       </div>
     </div>
   </div>
