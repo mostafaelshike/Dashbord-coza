@@ -226,6 +226,9 @@
                     </td>
                     <td>
                       <div class="ds-table-actions">
+                        <button type="button" class="ds-icon-btn" title="تفاصيل المنتج" (click)="openDetailsModal(item)">
+                          <i class="bi bi-eye"></i>
+                        </button>
                         <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
                           <i class="bi bi-pencil"></i>
                         </button>
@@ -267,6 +270,9 @@
                 <div class="mobile-prod-foot">
                   <strong class="price-txt">{{ item.price | number }} ر.س</strong>
                   <div class="ds-table-actions">
+                    <button type="button" class="ds-icon-btn" title="تفاصيل المنتج" (click)="openDetailsModal(item)">
+                      <i class="bi bi-eye"></i>
+                    </button>
                     <button type="button" class="ds-icon-btn" title="تعديل" (click)="openEditModal(item)">
                       <i class="bi bi-pencil"></i>
                     </button>
@@ -291,6 +297,65 @@
     }
   </div>
 </div>
+
+<!-- Product Details Modal -->
+@if (selectedProduct; as product) {
+  <div class="ds-modal-backdrop" (click)="closeDetailsModal()" role="presentation">
+    <div
+      class="ds-modal ds-modal--lg product-details-modal"
+      (click)="$event.stopPropagation()"
+      dir="rtl"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="ds-modal-header">
+        <div class="ds-modal-title-wrap">
+          <span class="ds-modal-eyebrow">تفاصيل المنتج</span>
+          <h2>{{ product.title }}</h2>
+        </div>
+        <button type="button" class="ds-modal-close" (click)="closeDetailsModal()" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="ds-modal-body">
+        <div class="product-details-grid">
+          <div class="product-details-gallery">
+            @for (image of product.images; track $index) {
+              <img [src]="image" [alt]="product.title" (error)="hideBrokenImage($event)" />
+            }
+            @if (!product.images?.length) {
+              <div class="tbl-product-thumb"><i class="bi bi-image"></i></div>
+            }
+          </div>
+
+          <div class="product-details-info">
+            <h3>{{ product.title }}</h3>
+            <p class="product-details-description">{{ product.description || 'لا يوجد وصف للمنتج.' }}</p>
+
+            <div class="product-details-meta">
+              <div><span>السعر</span><strong>{{ product.price | number }} ر.س</strong></div>
+              <div><span>القسم</span><strong>{{ product.category || '-' }}</strong></div>
+              <div><span>الماركة</span><strong>{{ product.brand || '-' }}</strong></div>
+              <div><span>حالة المخزون</span><strong>{{ product.stockStatus }}</strong></div>
+              <div><span>الأصالة</span><strong>{{ product.isOriginal ? 'أصلي 100%' : 'عادي' }}</strong></div>
+              <div><span>سياسة الإرجاع</span><strong>{{ product.features?.returnPolicy || product.returnPolicy || '-' }}</strong></div>
+              <div><span>الضمان</span><strong>{{ product.features?.warranty || product.warranty || '-' }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-modal-footer">
+        <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDetailsModal()">إغلاق</button>
+        <button type="button" class="ds-btn ds-btn-primary" (click)="closeDetailsModal(); openEditModal(product)">
+          <i class="bi bi-pencil"></i>
+          <span>تعديل المنتج</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
 <!-- Add / Edit Product Modal -->
 @if (isModalOpen) {

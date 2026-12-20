@@ -17,6 +17,7 @@ interface ProductImagePreview {
 export class Product implements OnInit {
   isModalOpen = false;
   isDeleteModalOpen = false;
+  selectedProduct: any = null;
   isEditMode = false;
   isLoading = signal(false);
   hasError = signal(false);
@@ -267,6 +268,16 @@ export class Product implements OnInit {
     this.isModalOpen = true;
   }
 
+  openDetailsModal(item: any): void {
+    this.selectedProduct = item;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeDetailsModal(): void {
+    this.selectedProduct = null;
+    document.body.style.removeProperty('overflow');
+  }
+
   closeModal(): void {
     this.isModalOpen = false;
   }
@@ -275,6 +286,8 @@ export class Product implements OnInit {
   onEscapeKey(): void {
     if (this.isDeleteModalOpen) {
       this.closeDeleteModal();
+    } else if (this.selectedProduct) {
+      this.closeDetailsModal();
     } else if (this.isModalOpen) {
       this.closeModal();
     }
