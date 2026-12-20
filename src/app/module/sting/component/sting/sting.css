@@ -3,12 +3,15 @@
   grid-template-columns: 300px 1fr;
   gap: 22px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .settings-sidebar-wrap {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .admin-summary-card {
@@ -107,6 +110,13 @@
   border-radius: var(--radius-lg, 16px);
   padding: 26px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  width: 100%;
+}
+
+.security-password-grid {
+  max-width: 480px;
+  width: 100%;
 }
 
 .settings-section {
@@ -273,6 +283,20 @@
 @media (max-width: 767px) {
   .settings-layout {
     gap: 14px;
+    min-width: 0;
+  }
+
+  .settings-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  .settings-sidebar button {
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.4;
   }
 
   .admin-summary-card {
@@ -294,6 +318,7 @@
 
   .setting-toggle-row {
     align-items: flex-start;
+    flex-wrap: nowrap;
   }
 
   .setting-toggle-row > div {
@@ -306,6 +331,10 @@
 
   .pass-input-wrap {
     width: 100%;
+  }
+
+  .security-password-grid {
+    max-width: none;
   }
 
   .settings-page .ds-banner-actions,
@@ -338,5 +367,13 @@
 
   .setting-toggle-row {
     padding: 12px;
+  }
+
+  .setting-toggle-row strong {
+    font-size: 12.5px;
+  }
+
+  .setting-toggle-row span {
+    font-size: 11.5px;
   }
 }
