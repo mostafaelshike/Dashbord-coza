@@ -239,8 +239,11 @@
 /* Quick Details Modal Extras */
 .order-details-backdrop {
   position: fixed;
-  inset: 0;
-  z-index: var(--z-modal, 2000);
+  top: var(--header-height, 70px);
+  right: var(--header-right, 260px);
+  bottom: 0;
+  left: 0;
+  z-index: 800;
   align-items: center !important;
   justify-content: center;
   overflow-y: auto;
@@ -392,6 +395,11 @@
 @media (max-width: 600px) {
   .order-detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .order-details-backdrop {
+    top: 64px;
+    right: 0;
   }
 
   .order-details-backdrop .ds-modal {
