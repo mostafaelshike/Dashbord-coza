@@ -428,7 +428,7 @@
   <!-- Quick Order Details Modal -->
   @if (selectedOrder; as order) {
     <div
-      class="ds-modal-backdrop"
+      class="ds-modal-backdrop order-details-backdrop"
       (click)="closeDetails()"
       role="presentation"
     >
@@ -469,7 +469,7 @@
                   <div class="product-image-frame detail-product-image-frame">
                     <i class="bi bi-image" aria-hidden="true"></i>
                     @if (item.images.length) {
-                      <img [src]="item.images[0]" [alt]="item.product?.title || 'صورة المنتج'" (error)="hideBrokenImage($event)" />
+                      <img [src]="item.images[0]" [alt]="item.productName" (error)="hideBrokenImage($event)" />
                     }
                   </div>
                   <div class="detail-product-info">
