@@ -251,14 +251,6 @@
 
                     <td>
                       <div class="order-actions-col">
-                        <button
-                          type="button"
-                          class="ds-btn ds-btn-soft-brand ds-btn-sm"
-                          (click)="openDetails(order)"
-                        >
-                          <i class="bi bi-eye"></i>
-                          <span>عرض سريع</span>
-                        </button>
                         <a
                           [routerLink]="['/dashboard/details-order', order.id]"
                           class="ds-btn ds-btn-secondary ds-btn-sm"
@@ -312,10 +304,6 @@
                 <div class="mobile-order-footer">
                   <strong class="table-order-total">{{ order.amount }}</strong>
                   <div class="mobile-order-btns">
-                    <button type="button" class="ds-btn ds-btn-soft-brand ds-btn-sm" (click)="openDetails(order)">
-                      <i class="bi bi-eye"></i>
-                      <span>التفاصيل</span>
-                    </button>
                     <a [routerLink]="['/dashboard/details-order', order.id]" class="ds-btn ds-btn-secondary ds-btn-sm">
                       <i class="bi bi-box-arrow-up-left"></i>
                     </a>
@@ -337,102 +325,4 @@
     }
   </div>
 
-  <!-- Quick Order Details Modal -->
-  @if (selectedOrder; as order) {
-    <div
-      class="ds-modal-backdrop details-modal-backdrop order-details-backdrop"
-      (click)="closeDetails()"
-      role="presentation"
-    >
-      <section
-        class="ds-modal ds-modal--lg order-details-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="order-details-title"
-        dir="rtl"
-        (click)="$event.stopPropagation()"
-      >
-        <header class="ds-modal-header">
-          <div class="ds-modal-title-wrap">
-            <span class="ds-modal-eyebrow">تفاصيل الطلب السريعة</span>
-            <h2 id="order-details-title">طلب #{{ order.orderId }}</h2>
-            <span class="order-modal-date">{{ order.date }}</span>
-          </div>
-          <button type="button" class="ds-modal-close" aria-label="إغلاق" (click)="closeDetails()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </header>
-
-        <div class="ds-modal-body order-modal-content">
-          <section class="order-detail-section">
-            <h3>بيانات العميل</h3>
-            <div class="order-detail-grid">
-              <div><span>الاسم</span><strong>{{ order.customerName }}</strong></div>
-              <div><span>رقم الهاتف</span><strong>{{ order.phone }}</strong></div>
-              <div><span>البريد الإلكتروني</span><strong>{{ order.email }}</strong></div>
-            </div>
-          </section>
-
-          <section class="order-detail-section">
-            <h3>المنتجات المطلوبة</h3>
-            <div class="order-detail-products">
-              @for (item of order.items; track $index) {
-                <article class="order-detail-product">
-                  <div class="product-image-frame detail-product-image-frame">
-                    <i class="bi bi-image" aria-hidden="true"></i>
-                    @if (item.images.length) {
-                      <img [src]="item.images[0]" [alt]="item.productName" (error)="hideBrokenImage($event)" />
-                    }
-                  </div>
-                  <div class="detail-product-info">
-                    <strong>{{ item.productName }}</strong>
-                    <span>الكمية: {{ item.quantity }}</span>
-                  </div>
-                  <strong class="detail-product-price">{{ item.price * item.quantity | number }} د.ع</strong>
-                </article>
-              }
-              @if (!order.items.length) {
-                <p class="empty-order-products">لا توجد منتجات مسجلة لهذا الطلب.</p>
-              }
-            </div>
-          </section>
-
-          <section class="order-detail-section">
-            <h3>الشحن والدفع والحالة</h3>
-            <div class="order-detail-grid">
-              <div><span>العنوان</span><strong>{{ order.shippingAddress || '-' }}</strong></div>
-              <div><span>طريقة الدفع</span><strong>{{ order.paymentMethod }}</strong></div>
-              <div><span>حالة الدفع</span><strong>{{ order.paymentStatus }}</strong></div>
-              <div>
-                <span>تحديث حالة الطلب</span>
-                <select
-                  class="order-status-select"
-                  [value]="order.status"
-                  [disabled]="updatingOrderId === order.id"
-                  (change)="updateStatus(order, $any($event.target).value)"
-                >
-                  @for (status of statusOptions; track status.value) {
-                    <option [value]="status.value">{{ status.label }}</option>
-                  }
-                </select>
-              </div>
-              <div class="detail-total"><span>الإجمالي</span><strong>{{ order.amount }}</strong></div>
-            </div>
-          </section>
-        </div>
-
-        <footer class="ds-modal-footer">
-          <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDetails()">إغلاق</button>
-          <a
-            [routerLink]="['/dashboard/details-order', order.id]"
-            class="ds-btn ds-btn-primary"
-            (click)="closeDetails()"
-          >
-            <i class="bi bi-box-arrow-up-left"></i>
-            <span>فتح صفحة الطلب الكاملة</span>
-          </a>
-        </footer>
-      </section>
-    </div>
-  }
 </div>

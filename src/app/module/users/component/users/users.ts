@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { UsersApi } from '../../../../core/services/catalog-api';
 
 @Component({
@@ -7,11 +7,10 @@ import { UsersApi } from '../../../../core/services/catalog-api';
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
-export class Users implements OnInit, OnDestroy {
+export class Users implements OnInit {
   isLoading = signal(false);
   hasError = signal(false);
   isDeleteModalOpen = false;
-  selectedUser: any = null;
   saving = false;
 
   searchTerm = signal('');
@@ -51,9 +50,6 @@ export class Users implements OnInit, OnDestroy {
     this.load();
   }
 
-  ngOnDestroy(): void {
-    this.restorePageScroll();
-  }
 
   load(): void {
     this.isLoading.set(true);
@@ -118,16 +114,6 @@ export class Users implements OnInit, OnDestroy {
     return this.filteredUsers().slice(start, start + this.pageSize);
   }
 
-  openDetailsModal(user: any): void {
-    this.selectedUser = user;
-    this.lockPageScroll();
-  }
-
-  closeDetailsModal(): void {
-    this.selectedUser = null;
-    this.restorePageScroll();
-  }
-
   openDeleteModal(user: any): void {
     this.userToDelete = user;
     this.isDeleteModalOpen = true;
@@ -145,7 +131,7 @@ export class Users implements OnInit, OnDestroy {
   }
 
   private restorePageScroll(): void {
-    if (this.selectedUser || this.isDeleteModalOpen) return;
+    if (this.isDeleteModalOpen) return;
     document.body.style.removeProperty('overflow');
   }
 
@@ -153,8 +139,6 @@ export class Users implements OnInit, OnDestroy {
   onEscapeKey(): void {
     if (this.isDeleteModalOpen) {
       this.closeDeleteModal();
-    } else if (this.selectedUser) {
-      this.closeDetailsModal();
     }
   }
 

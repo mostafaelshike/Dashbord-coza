@@ -175,14 +175,6 @@
                       <div class="ds-table-actions">
                         <button
                           type="button"
-                          class="ds-icon-btn ds-icon-btn--info"
-                          title="تفاصيل المستخدم والعناوين"
-                          (click)="openDetailsModal(user)"
-                        >
-                          <i class="bi bi-eye"></i>
-                        </button>
-                        <button
-                          type="button"
                           class="ds-icon-btn ds-icon-btn--danger"
                           title="حذف الحساب"
                           (click)="openDeleteModal(user)"
@@ -224,14 +216,6 @@
                   <div class="ds-table-actions">
                     <button
                       type="button"
-                      class="ds-icon-btn ds-icon-btn--info"
-                      title="تفاصيل"
-                      (click)="openDetailsModal(user)"
-                    >
-                      <i class="bi bi-eye"></i>
-                    </button>
-                    <button
-                      type="button"
                       class="ds-icon-btn ds-icon-btn--danger"
                       title="حذف"
                       (click)="openDeleteModal(user)"
@@ -255,64 +239,6 @@
       }
     }
   </div>
-
-  <!-- User Details Modal -->
-  @if (selectedUser; as u) {
-    <div class="ds-modal-backdrop details-modal-backdrop user-modal-backdrop" (click)="closeDetailsModal()" role="presentation">
-      <div class="ds-modal ds-modal--lg user-details-modal" (click)="$event.stopPropagation()" dir="rtl" role="dialog" aria-modal="true">
-        <div class="ds-modal-header">
-          <div class="ds-modal-title-wrap">
-            <span class="ds-modal-eyebrow">ملف الحساب</span>
-            <h3>{{ u.name }}</h3>
-          </div>
-          <button type="button" class="ds-modal-close" (click)="closeDetailsModal()" aria-label="إغلاق">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-
-        <div class="ds-modal-body user-detail-body">
-          <div class="user-profile-banner">
-            <div class="user-avatar-initial user-avatar-initial--lg">{{ u.name?.charAt(0) || '?' }}</div>
-            <div>
-              <strong>{{ u.name }}</strong>
-              <span>{{ u.email }}</span>
-              <span class="ds-badge" [ngClass]="u.roleClass">
-                {{ u.role === 'admin' ? 'مدير (Admin)' : 'مستخدم (User)' }}
-              </span>
-            </div>
-          </div>
-
-          <div class="user-meta-grid">
-            <div><span>رقم الهاتف</span><strong>{{ u.phone || '-' }}</strong></div>
-            <div><span>تاريخ التسجيل</span><strong>{{ u.createdAt }}</strong></div>
-          </div>
-
-          <div class="addresses-block">
-            <h4><i class="bi bi-geo-alt"></i> العناوين المسجلة ({{ u.addressesCount }})</h4>
-            @if (!u.addresses.length) {
-              <p class="no-addresses">لا توجد عناوين شحن مسجلة لهذا الحساب.</p>
-            } @else {
-              <div class="addresses-list">
-                @for (addr of u.addresses; track $index) {
-                  <div class="address-item">
-                    <strong>{{ addr.city || 'غير محدد' }} — {{ addr.street || '-' }}</strong>
-                    <span>{{ addr.details || 'بدون تفاصيل إضافية' }}</span>
-                    @if (addr.phone) {
-                      <small><i class="bi bi-telephone"></i> {{ addr.phone }}</small>
-                    }
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="ds-modal-footer">
-          <button type="button" class="ds-btn ds-btn-secondary" (click)="closeDetailsModal()">إغلاق</button>
-        </div>
-      </div>
-    </div>
-  }
 
   <!-- Delete Modal -->
   @if (isDeleteModalOpen) {

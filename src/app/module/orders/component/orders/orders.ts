@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { OrderApi, ProductApi } from '../../../../core/services/catalog-api';
 import { NotificationService } from '../../../../core/services/notifaction';
 import { environment } from '../../../../../environement/environement';
@@ -9,19 +9,17 @@ import { environment } from '../../../../../environement/environement';
   templateUrl: './orders.html',
   styleUrl: './orders.css',
 })
-export class Orders implements OnInit, OnDestroy {
+export class Orders implements OnInit {
   activeTab = 'all';
   paymentFilter = 'all';
   sortBy: 'newest' | 'oldest' | 'highest' = 'newest';
   ordersList: any[] = [];
   currentPage = 1;
   pageSize = 10;
-  selectedOrder: any | null = null;
   searchTerm = '';
   updatingOrderId: string | null = null;
   isLoading = true;
   hasError = false;
-  private pageScrollLocked = false;
 
   readonly statusOptions = [
     { value: 'pending', label: 'قيد الانتظار' },
@@ -40,10 +38,6 @@ export class Orders implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadOrders();
-  }
-
-  ngOnDestroy(): void {
-    this.restorePageScroll();
   }
 
   get totalOrders(): number {
@@ -236,30 +230,6 @@ export class Orders implements OnInit, OnDestroy {
     return name?.trim() || '—';
   }
 
-  openDetails(order: any): void {
-    this.selectedOrder = order;
-    document.body.style.overflow = 'hidden';
-    this.pageScrollLocked = true;
-  }
-
-  closeDetails(): void {
-    this.selectedOrder = null;
-    this.restorePageScroll();
-  }
-
-  private restorePageScroll(): void {
-    if (!this.pageScrollLocked) return;
-    document.body.style.removeProperty('overflow');
-    this.pageScrollLocked = false;
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.selectedOrder) {
-      this.closeDetails();
-    }
-  }
-
   get filteredOrders(): any[] {
     const term = this.searchTerm.trim().toLowerCase();
     const list = this.ordersList.filter((order) => {
@@ -350,7 +320,6 @@ export class Orders implements OnInit, OnDestroy {
         const index = this.ordersList.findIndex((item) => item.id === order.id);
         if (index !== -1) {
           this.ordersList[index] = this.mapOrder(raw);
-          if (this.selectedOrder?.id === order.id) this.selectedOrder = this.ordersList[index];
         }
         const lastPage = Math.max(1, Math.ceil(this.filteredOrders.length / this.pageSize));
         this.currentPage = Math.min(this.currentPage, lastPage);
