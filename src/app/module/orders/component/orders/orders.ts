@@ -98,10 +98,10 @@ export class Orders implements OnInit, OnDestroy {
       const product = this.findCatalogProduct(productId, populatedProduct, productLookup);
       const productName =
         this.findDeepText(
-          [product, item, populatedProduct],
+          [product, item, populatedProduct, item.productTitle],
           ['title', 'name', 'productTitle', 'productName', 'nameAr', 'name_en', 'label']
         ) || '—';
-      const productImages = this.findDeepImages([product, item]);
+      const productImages = this.findDeepImages([product, item, item.productImages]);
       return {
         ...item,
         productName,

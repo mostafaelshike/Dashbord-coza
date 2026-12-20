@@ -102,10 +102,10 @@ export class DetailsOrder implements OnInit, OnDestroy {
       const product = (productId && productLookup?.get(productId)) ?? populatedProduct;
       const productName =
         this.findDeepText(
-          [product, item, populatedProduct],
+          [product, item, populatedProduct, item.productTitle],
           ['title', 'name', 'productTitle', 'productName', 'nameAr', 'name_en', 'label']
         ) || 'منتج';
-      const productImages = this.findDeepImages([product, item]);
+      const productImages = this.findDeepImages([product, item, item.productImages]);
       return {
         ...item,
         productName,

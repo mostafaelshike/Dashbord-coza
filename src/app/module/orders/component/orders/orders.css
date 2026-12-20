@@ -362,4 +362,13 @@
   .order-detail-grid {
     grid-template-columns: 1fr;
   }
+
+  .order-details-backdrop {
+    align-items: flex-end !important;
+  }
+
+  .order-details-backdrop .ds-modal {
+    width: 100%;
+    max-height: 92vh;
+  }
 }
