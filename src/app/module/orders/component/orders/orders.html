@@ -43,12 +43,7 @@
     } @else {
       <!-- Interactive Status KPI Cards -->
       <section class="status-cards-grid">
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'all'"
-          (click)="filterOrders('all')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'all'" (click)="filterOrders('all')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">كل الطلبات</span>
             <strong class="ds-stat-card__value">{{ totalOrders }}</strong>
@@ -56,13 +51,7 @@
           </div>
           <div class="ds-stat-card__icon"><i class="bi bi-receipt"></i></div>
         </button>
-
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'pending'"
-          (click)="filterOrders('pending')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'pending'" (click)="filterOrders('pending')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">قيد الانتظار</span>
             <strong class="ds-stat-card__value">{{ countByStatus('pending') }}</strong>
@@ -70,13 +59,7 @@
           </div>
           <div class="ds-stat-card__icon icon-warn"><i class="bi bi-hourglass-split"></i></div>
         </button>
-
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'processing'"
-          (click)="filterOrders('processing')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'processing'" (click)="filterOrders('processing')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">جاري التجهيز</span>
             <strong class="ds-stat-card__value">{{ countByStatus('processing') }}</strong>
@@ -84,13 +67,7 @@
           </div>
           <div class="ds-stat-card__icon icon-info"><i class="bi bi-box-seam"></i></div>
         </button>
-
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'shipped'"
-          (click)="filterOrders('shipped')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'shipped'" (click)="filterOrders('shipped')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">تم الشحن</span>
             <strong class="ds-stat-card__value">{{ countByStatus('shipped') }}</strong>
@@ -98,13 +75,7 @@
           </div>
           <div class="ds-stat-card__icon icon-info"><i class="bi bi-truck"></i></div>
         </button>
-
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'delivered'"
-          (click)="filterOrders('delivered')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'delivered'" (click)="filterOrders('delivered')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">تم التوصيل</span>
             <strong class="ds-stat-card__value">{{ countByStatus('delivered') }}</strong>
@@ -112,13 +83,7 @@
           </div>
           <div class="ds-stat-card__icon icon-success"><i class="bi bi-check-circle"></i></div>
         </button>
-
-        <button
-          type="button"
-          class="ds-stat-card ds-stat-card--interactive"
-          [class.ds-stat-card--active]="activeTab === 'cancelled'"
-          (click)="filterOrders('cancelled')"
-        >
+        <button type="button" class="ds-stat-card ds-stat-card--interactive" [class.ds-stat-card--active]="activeTab === 'cancelled'" (click)="filterOrders('cancelled')">
           <div class="ds-stat-card__content">
             <span class="ds-stat-card__label">ملغي</span>
             <strong class="ds-stat-card__value text-danger">{{ countByStatus('cancelled') }}</strong>
